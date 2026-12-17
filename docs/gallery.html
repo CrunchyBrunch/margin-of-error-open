@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margin of Error — nemesis gallery</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  /* The art kit's workbench: every nemesis, every state, every size, on the game's own background. Rules: ART.md. */
+  body { display: block; padding: 24px clamp(14px, 4vw, 40px) 60px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; margin-bottom: 18px; }
+  header h1 { font-size: 28px; }
+  .ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .ctl label { font: 600 12px var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: var(--fg-3); display: flex; gap: 8px; align-items: center; }
+  .fam { margin: 26px 0 8px; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
+  .fam h2 { font-size: 20px; }
+  .fam p { margin: 2px 0 0; color: var(--fg-2); font-size: 13.5px; }
+  .swatch { width: 44px; height: 44px; border-radius: 12px; border: 3px solid #120d18; box-shadow: 0 0 0 1px var(--line-2); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cell, 150px), 1fr)); gap: 10px; }
+  .cell { background: var(--ink-1); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: grid; justify-items: center; gap: 6px; text-align: center; }
+  .cell b { font: 700 12px var(--f-display); letter-spacing: .06em; text-transform: uppercase; }
+  .cell small { color: var(--fg-3); font: 11px var(--f-mono); }
+  .ladder { display: flex; gap: 14px; align-items: end; flex-wrap: wrap; background: var(--ink-1); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .try { display: flex; gap: 8px; flex-wrap: wrap; }
+  .try input { background: var(--ink-1); color: var(--fg); border: 1px solid var(--line-2); border-radius: 9px; padding: 8px 10px; font: 13px var(--f-mono); min-width: 260px; }
+</style>
+</head>
+<body>
+<header>
+  <div><div class="kicker">Margin of Error · art kit</div><h1>Nemesis gallery</h1></div>
+  <div class="ctl">
+    <label>State <select id="state" class="sel"><option value="full">Full</option><option value="wounded">Wounded</option><option value="dead">Defeated</option><option value="all">All three</option></select></label>
+    <label>Size <input id="size" type="range" min="22" max="170" value="96"></label>
+    <label>Course <select id="course" class="sel"><option value="">All</option></select></label>
+  </div>
+</header>
+<p class="muted" style="max-width:760px">Every nemesis is drawn by <code>js/art.js</code> from the <b>kind</b> of error (silhouette, mask and colour) and its key (marks, proportions, mirroring). The rules live in <code>docs/ART.md</code>. Change the kit, reload this page, and check every creature at every size before shipping.</p>
+<h3 style="margin-top:18px">Size ladder</h3>
+<div class="ladder" id="ladder"></div>
+<h3 style="margin-top:18px">Try a new nemesis</h3>
+<div class="try"><input id="tryKey" value="math220:span_dim" aria-label="Nemesis key (course:id)"><span class="muted" style="font-size:13px;align-self:center">Type any <code>course:id</code>. Unknown ids are classified from their tell, so new packs stay on-model.</span></div>
+<div class="ladder" id="tryOut" style="margin-top:8px"></div>
+<main id="out"></main>
+<script src="../js/util.js"></script>
+<script src="../js/engine.js"></script>
+<script src="../js/packs/math220.js"></script>
+<script src="../js/art.js"></script>
+<script>
+  (function () {
+    const M = window.MOE; M.useMemoryState();
+    const $ = (s) => document.querySelector(s);
+    M.packOrder.forEach((id) => { const o = document.createElement('option'); o.value = id; o.textContent = M.packs[id].code; $('#course').appendChild(o); });
+    const all = [];
+    M.packOrder.forEach((c) => Object.entries(M.packs[c].misconceptions).forEach(([id, m]) => all.push({ key: c + ':' + id, name: m.name, course: c })));
+    Object.keys(M.TAG_KINDS).forEach((t) => all.push({ key: 'any:tag:' + t, name: M.TAG_KINDS[t].name, course: '' }));
+    function draw() {
+      const st = $('#state').value, size = +$('#size').value, course = $('#course').value;
+      document.body.style.setProperty('--cell', Math.max(120, (st === 'all' ? 3 : 1) * size + 40) + 'px');
+      const states = st === 'all' ? ['full', 'wounded', 'dead'] : [st];
+      let h = '';
+      Object.entries(M.art.FAMILIES).forEach(([f, F]) => {
+        const list = all.filter((x) => M.art.profile(x.key).f === f && (!course || x.course === course));
+        if (!list.length) return;
+        h += '<section><div class="fam"><span class="swatch" style="background:hsl(' + F.h + ' ' + F.s + '% ' + F.l + '%)"></span><div><h2>' + F.name + ' · ' + F.kind + ' <span class="muted">' + list.length + '</span></h2><p>' + F.desc + '</p></div></div><div class="grid">' +
+          list.map((x) => '<div class="cell"><div style="display:flex;gap:4px;align-items:end">' + states.map((s) => M.creature(x.key, size, { state: s })).join('') + '</div><b>' + M.esc(x.name) + '</b><small>' + M.esc(x.key) + ' · ' + M.esc(M.art.profile(x.key).g || '—') + '</small></div>').join('') + '</div></section>';
+      });
+      $('#out').innerHTML = h;
+      const sample = ['math220:span_dim', 'math220:col_rref', 'math220:det_scalar', 'math220:proj_norm', 'math220:eig_sign', 'math220:sing_eig'];
+      $('#ladder').innerHTML = [22, 36, 48, 84, 130, 170].map((z) => '<div style="display:grid;justify-items:center;gap:4px">' + sample.slice(0, z < 60 ? 6 : 2).map((k) => M.creature(k, z)).join('') + '<small class="muted">' + z + ' px</small></div>').join('');
+      tryOut();
+    }
+    function tryOut() {
+      const k = $('#tryKey').value.trim(); if (!k) return;
+      const p = M.art.profile(k);
+      $('#tryOut').innerHTML = ['full', 'wounded', 'dead'].map((s) => M.creature(k, 120, { state: s })).join('') + '<div class="muted" style="font-size:13px;align-self:center">family <b>' + p.f + '</b> · mark <b>' + M.esc(p.g || '(none)') + '</b></div>';
+    }
+    ['#state', '#size', '#course'].forEach((s) => $(s).addEventListener('input', draw));
+    $('#tryKey').addEventListener('input', tryOut);
+    draw();
+  })();
+</script>
+</body>
+</html>

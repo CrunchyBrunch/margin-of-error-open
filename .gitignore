@@ -1,0 +1,4 @@
+# saves hold a player's answers and scores
+margin-of-error-save-*.json
+*.log
+.claude/
