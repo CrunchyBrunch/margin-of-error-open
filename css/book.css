@@ -1,0 +1,46 @@
+/* Margin of Error — the journal (js/book.js): its button in the top right corner, and the open book. An object in lantern light: leather, warm
+   paper, ink. The one bright surface of the game, so it is kept darker than real paper. */
+
+/* ---------- the button: a closed book, and the lenses you carry on it ---------- */
+.bookbtn { position: sticky; right: 14px; z-index: 2; display: flex; align-items: center; gap: 2px; height: 36px; padding: 0 7px; border: 0; border-radius: 7px; background: #ffffff0f; color: var(--fg-2); cursor: pointer; }
+.bookbtn:hover, .bookbtn:focus-visible { color: var(--fg); background: #ffffff1a; }
+.bk-i { display: grid; place-items: center; width: 22px; height: 36px; } .hud .bookbtn { padding: 0 8px; }
+.bk-c { position: relative; display: grid; place-items: center; width: 30px; height: 36px; color: var(--amber); } .bk-c .lens-i { transition: transform .15s; } .bk-c:hover .lens-i { transform: scale(1.16); } .bk-c.spent .lens-i { opacity: .38; }
+.bk-c + .bk-i { margin-left: 5px; }
+.bk-tip { position: absolute; z-index: 30; top: calc(100% + 7px); right: -6px; width: 268px; padding: 11px 14px 12px; border-radius: 8px; background: #16130e; box-shadow: 0 0 0 1px #ffb54740 inset, 0 16px 40px -8px #000; color: #ddd3c4; font: 15px/1.4 var(--f-body); text-align: left; visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .12s, visibility .12s; }
+.bk-c:hover .bk-tip { visibility: visible; opacity: 1; transition-delay: .09s; } .bk-tip b { display: block; margin-bottom: 2px; font: italic 400 20px/1.15 var(--f-serif); color: var(--warmfg); } .bk-tip i { font-style: normal; color: var(--fg-3); }
+.bk-c.fresh .lens-i { animation: bkfresh .5s cubic-bezier(.2, 1.5, .4, 1) .62s backwards; } @keyframes bkfresh { from { transform: scale(0); } }
+
+/* ---------- the open book ---------- */
+.bookwrap { background: radial-gradient(70vmax 56vmax at 42% 34%, #2a1905d9, #000000d4 70%); }
+.bk { --ink: #21150a; position: relative; width: min(828px, 100%); max-height: calc(100vh - 32px); overflow: hidden auto; overscroll-behavior: contain; padding: 26px 34px 20px; border: 9px solid #2b190d; border-radius: 9px 11px 11px 9px; color: var(--ink); font: 15.5px/1.4 var(--f-body); outline: none;
+  background: linear-gradient(90deg, transparent calc(50% - 34px), #3a210b38 calc(50% - 7px), #2a170685 50%, #3a210b38 calc(50% + 7px), transparent calc(50% + 34px)), radial-gradient(130% 120% at 24% 0, #d2b98d, #bfa374 46%, #a98b5b);
+  box-shadow: 0 0 0 1px #5b3a1f, 0 1px 0 1px #7d5632, 0 34px 90px -10px #000, 0 0 120px -20px #ff9c2f55; animation: bkopen .24s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes bkopen { from { opacity: 0; transform: perspective(1200px) rotateX(16deg) translateY(26px) scale(.97); } }
+.bk header, .bk footer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 68px; } .bk header { align-items: end; padding: 0 0 12px; margin-bottom: 6px; } .bk header p, .bk footer p { margin: 0; } .bk h2 { margin: 0 0 3px; font: italic 400 34px/1 var(--f-serif); color: #2a1808; }
+.bk-n { white-space: nowrap; font: italic 400 19px/1.2 var(--f-serif); } .bk header > div p { max-width: 30ch; }
+.bk ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(5, auto); grid-auto-flow: column; column-gap: 68px; }
+.bk li { position: relative; z-index: 1; display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 14px; align-items: center; min-height: 92px; padding: 7px 0; outline: none; }
+.bk .glass { width: 66px; height: 66px; margin: -2px; border-radius: 50%; background: radial-gradient(circle closest-side, #33200b, #140b03 77%, transparent 79%); filter: drop-shadow(0 5px 5px #2a1505a6); } .bk .gl-m .ic { stroke: #ffc661; stroke-width: 1.35 !important; }
+.bk li b { font: italic 400 22px/1.1 var(--f-serif); color: #2a1808; } .bk li p { margin: 2px 0 0; text-wrap: pretty; } .bk li p i { font-style: normal; color: #35230e; }
+.bk-with { margin-left: 9px; padding: 1px 8px 2px; border-radius: 3px; background: #3a210b; color: #ffd796; font: 600 13px var(--f-display); vertical-align: 2px; }
+/* the place you came for: the lantern stands on it */
+.bk li.here { z-index: 0; } .bk li.here::before { content: ""; position: absolute; z-index: -1; inset: -22px -14px -22px -40px; background: radial-gradient(closest-side, #fff3d2, #ffe9b9c7 42%, #ffdf9a3d 74%, transparent); pointer-events: none; }
+/* an empty place: a ring in pencil, and two lines for the words */
+.bk-o { justify-self: center; width: 52px; height: 52px; border-radius: 50%; border: 1.6px dashed #5d42235c; } .bk .no i { display: block; height: 0; border-bottom: 1px solid #5d42233d; margin: 13px 0; width: 84%; } .bk .no i:last-of-type { width: 58%; }
+.bk footer { align-items: center; justify-items: start; min-height: 40px; margin-top: 8px; padding-top: 8px; font-size: 15px; } .bk footer p { max-width: 34ch; }
+.bk-r { padding: 8px 2px; border: 0; background: none; color: #2a1808; font: 600 15.5px var(--f-display); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #2a180870; cursor: pointer; } .bk-r:hover { text-decoration-color: currentColor; }
+.bk-x { position: sticky; z-index: 3; top: -18px; display: block; margin: -18px -26px -20px auto; width: 38px; height: 38px; border: 0; border-radius: 7px; background: none; color: #2a1808; font-size: 17px; cursor: pointer; } .bk-x:hover { background: #2a180824; }
+.bk :focus-visible { outline-color: #2a1808; }
+
+@media (max-width: 720px) { /* a narrow window: one page, top to bottom */
+  .bookwrap { padding: 8px; } .bk { max-height: calc(100vh - 16px); padding: 20px 16px 12px; border-width: 5px; background: radial-gradient(130% 60% at 24% 0, #d8c096, #c4a878 46%, #a98b5b); }
+  .bk ol { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; } .bk li { min-height: 82px; } .bk header, .bk footer { display: block; } .bk header .bk-n { margin-top: 8px; } .bk-x { top: -12px; margin: -12px -8px -26px auto; background: #cbb184; }
+}
+@media (max-width: 839px) { /* the game is made for a wide window. In a narrow one the book stays in reach at the edge, and Courses folds to one column */
+  .bookbtn { background: #1a1a1d; } #app:has(> #main > .cx-list) { min-width: 0; } #app:has(> #main > .cx-list) .top { flex-wrap: wrap; } #app:has(> #main > .cx-list) .top nav { order: 1; margin: 0; width: 100%; gap: 0; justify-content: space-between; } #app:has(> #main > .cx-list) .top .audiowrap { margin-left: auto; } .cx-offh { flex-wrap: wrap; }
+}
+@media (max-width: 560px) { #app:has(> #main > .cx-list) .top nav button { padding: 8px 6px; } #app:has(> #main > .cx-list) .rankchip { display: none; } .cx-row { gap: 4px; } .cx-t { grid-template-columns: minmax(0, 1fr); padding-left: 16px; } .cx-t > b { white-space: normal; } .cx-row > .btn { min-width: 0; padding: 7px 11px; } .cx-drop svg { display: none; } .cx-drop { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .bk, .bk-c.fresh .lens-i, .cx-row.moved::after { animation: none; } .cx-row.moved::after { display: none; } }
+body.nomotion :is(.bk, .bk-c.fresh .lens-i) { animation: none; } body.nomotion .cx-row.moved::after { display: none; }
+@media print { .bookbtn { display: none; } }

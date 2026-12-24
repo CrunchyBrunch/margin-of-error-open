@@ -136,10 +136,11 @@
   function click(sel) { const el = $$(sel).find(visible); if (el) { el.click(); return true; } return false; }
   function primary() {
     if (M.UI && M.UI.debrief && M.UI.debrief.playing && M.UI.debrief.skip) { M.UI.debrief.skip(); return; }
-    const order = ['.spawn [data-act="closeov"]', '.modal [data-d="ok"]', '[data-act="submit"]', '[data-act="score"]', '[data-act="mscore"]', '#nextbtn', '[data-act="gnext"]', '[data-act="resume"]', '[data-act="coach-go"]'];
+    const order = ['.spawn [data-act="closeov"]', '.modal [data-d="ok"]', '[data-act="submit"]', '[data-act="score"]', '[data-act="mscore"]', '#nextbtn', '[data-act="gnext"]', '[data-act="resume"]', '[data-act="coach-go"]', '.hero .actions .btn.primary'];
     // Never bet for the player: X on a bet chip confirms it; anywhere else it just points at the chips.
     const cur0 = M.UI && M.UI.screen === 'run' && M.UI.run && M.UI.run.cur;
     if (cur0 && (cur0.phase === 'bet' || (cur0.phase === 'answer' && cur0.lock && !cur0.chips))) { const f = document.activeElement; if (f && f.matches('.betbtn')) f.click(); else focusEl($('.betbtn[data-c="1"]')); return; }
+    if (cur0 && cur0.phase === 'answer' && !cur0.chips && !$('.spawn') && !$('.modal')) { M.uiKit.handIn(); return; } // no light yet: say what is missing, or wake the flames
     for (const s of order) if (click(s)) return;
   }
   function back() {
@@ -153,7 +154,7 @@
   }
   function bump(delta) {
     const run = M.UI && M.UI.run;
-    if (M.UI.screen === 'run' && run && run.cur && run.cur.phase === 'answer' && run.cur.lock && !run.cur.chips) {
+    if (M.UI.screen === 'run' && run && run.cur && run.cur.phase === 'answer' && (run.cur.lock || $('#betbox.ready')) && !run.cur.chips) {
       // Locked in: LB/RB only move between chips; X confirms. A shoulder press never hands in an answer.
       const f = document.activeElement, at = f && f.matches('.betbtn') ? +f.dataset.c : delta > 0 ? 0 : 4;
       focusEl($('.betbtn[data-c="' + Math.max(1, Math.min(3, at + delta)) + '"]'));
@@ -161,11 +162,11 @@
     }
     if (M.UI.screen === 'run' && run && run.cur && (run.cur.phase === 'bet' || run.cur.phase === 'answer')) {
       const c = Math.max(1, Math.min(3, (run.cur.chips || (delta > 0 ? 0 : 2)) + delta));
-      if (c !== run.cur.chips || run.cur.phase === 'bet') { const keep = document.activeElement; const wasInput = typable(keep) && keep.id; click('.betbtn[data-c="' + c + '"]'); if (wasInput) setTimeout(() => { const el = document.getElementById(wasInput); if (el) focusEl(el); }, 40); }
+      if (c !== run.cur.chips || run.cur.phase === 'bet') { const keep = document.activeElement; const wasInput = typable(keep) && keep.id; M.uiKit.bet(c); if (wasInput) setTimeout(() => { const el = document.getElementById(wasInput); if (el) focusEl(el); }, 40); }
       return;
     }
     if (M.UI.screen === 'run') return;
-    const tabs = ['home', 'map', 'beasts', 'stats'], i = Math.max(0, tabs.indexOf(M.UI.screen));
+    const tabs = ['home', 'courses', 'map', 'beasts', 'stats'], i = Math.max(0, tabs.indexOf(M.UI.screen));
     click('.top nav [data-to="' + tabs[(i + delta + tabs.length) % tabs.length] + '"]');
   }
   function activate(el) {

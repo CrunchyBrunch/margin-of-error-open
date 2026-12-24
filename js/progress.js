@@ -16,7 +16,7 @@
   const LV = { fog: 0, seen: 1, fragile: 2, solid: 3, proven: 4 };
   const LV_NAME = ['fog', 'seen', 'fragile', 'solid', 'proven'];
   const TILE_XP = [0, 3, 8, 15, 40]; // paid on first reaching each level
-  const XP = { partial: 4, insightShare: 0.25, correct: 10, assisted: 4, delayed: 15, novel: 5, wound: 20, defeat: 50, sweep: 25, redeem: 10, tag: 2, mock: 30, feat: 50, calib: 30, calibSharp: 50 };
+  const XP = { partial: 4, insightShare: 0.25, correct: 10, assisted: 4, delayed: 15, novel: 5, wound: 20, defeat: 50, seal: 40, sweep: 25, warden: 60, redeem: 10, tag: 2, relit: 3, mock: 30, feat: 50, calib: 30, calibSharp: 50 };
   const RANKS = [
     [0, 'Undeclared'], [100, 'Freshman'], [250, 'Sophomore'], [450, 'Junior'], [700, 'Senior'], [1000, 'Graduate Student'],
     [1400, 'Teaching Assistant'], [1900, 'Research Assistant'], [2500, 'Doctoral Candidate'], [3200, 'Postdoc'],
@@ -57,7 +57,7 @@
     { id: 'overnight', name: 'Slept On It', desc: 'Get a skill right 8+ hours after your last success on it.', test: (c) => c.overnight >= 1 },
     { id: 'juggler', name: 'Juggler', desc: 'Study 3 courses in one day.', test: (c) => c.coursesToday >= 3 },
     { id: 'rehearsal', name: 'Dress Rehearsal', desc: 'Score 80%+ on a mock exam.', test: (c) => c.mock80 >= 1 },
-    { id: 'cartographer', name: 'Cartographer', desc: 'Clear the fog from every skill in a course.', test: (c) => c.fullCoverage >= 1 },
+    { id: 'cartographer', name: 'Cartographer', desc: 'Leave no skill in the dark: try every one in a course.', test: (c) => c.fullCoverage >= 1 },
     { id: 'analyst', name: 'Error Analyst', desc: 'Name the cause of 10 unexplained misses.', test: (c) => c.tags >= 10 },
     { id: 'examready', name: 'Exam Ready', desc: 'Prove half the skills in a course.', test: (c) => c.halfProven >= 1 },
   ];
@@ -149,7 +149,7 @@
     add('correct', 'Correct answers', okFull, XP.correct);
     add('partial', 'Partial credit', H.filter((h) => !h.ok && !h.revealed && h.credit > 0).length, XP.partial, 'Some of the answer was right. Exams pay for that too.');
     add('assisted', 'Correct with a hint', okAssist, XP.assisted);
-    add('delayed', 'Spaced recall', H.filter((h) => h.ok && h.delayed).length, XP.delayed, 'Right after a gap of 3 h or more. This is the evidence that lasts.');
+    add('delayed', 'Spaced recall', H.filter((h) => h.ok && !h.assisted && h.delayed).length, XP.delayed, 'A win 3 h or more after your last look at the skill. This is the evidence that lasts.');
     add('novel', 'Transfer', H.filter((h) => h.ok && h.novel).length, XP.novel, 'Solved on a surface you had not solved before.');
     add('redeem', 'Redemptions', H.filter((h) => h.ok && h.redeemed).length, XP.redeem, 'Fixed a confident error after a gap.');
     // tiles: new best levels for every skill touched
@@ -169,7 +169,10 @@
     if (ups.length) lines.push({ k: 'tiles', label: 'Skills levelled up', n: ups.length, xp: tileXp, detail: '' });
     add('wound', 'Nemeses wounded', log.wound || 0, XP.wound);
     add('defeat', 'Nemeses defeated', log.defeat || 0, XP.defeat);
+    add('seal', 'Masks sealed', log.seal || 0, XP.seal, 'An error you beat came back a week later, unannounced, and missed.');
+    add('warden', 'Warden beaten', run.wardens || 0, XP.warden, 'You solved what you had missed on the way down.');
     add('sweep', 'Gauntlet sweeps', run.sweeps || 0, XP.sweep);
+    add('relit', 'Lines relit', log.relit || 0, XP.relit, 'You found the step that broke.');
     add('tag', 'Errors named', Math.min(5, log.tag || 0), XP.tag, 'Naming why you missed is itself practice.');
     const bets = H.filter((h) => !h.revealed && h.chips).length;
     if (summary.brier != null && bets >= 8 && summary.brier <= 0.2) {
@@ -179,11 +182,12 @@
     // Insight: banked as XP, and the best 'run' per course is kept as a score to beat.
     let insBest = null;
     if (run.mode !== 'boss' && summary.insight > 0) lines.push({ k: 'insight', label: 'Insight banked', n: 1, xp: Math.round(summary.insight * XP.insightShare), detail: 'A quarter of your ' + summary.insight + ' Insight. Honest bets maximize it.' });
-    if (run.mode === 'run' && H.length >= 8) {
+    if (run.mode === 'run' && H.length >= Math.min(8, run.target)) {
+      // Runs differ in length, so the best is kept per problem. Version 1 runs were 15 problems.
       const st = S(); st.insBest = st.insBest || {};
-      const prev = st.insBest[run.course];
-      insBest = { prev: prev ? prev.v : null, v: summary.insight, isNew: !prev || summary.insight > prev.v };
-      if (insBest.isNew) st.insBest[run.course] = { v: summary.insight, t: now };
+      const prev = st.insBest[run.course], per = (x) => x.v / (x.n || 15), me = { v: summary.insight, n: H.length, t: now };
+      insBest = { prev: prev ? Math.round(per(prev) * H.length) : null, v: summary.insight, isNew: !prev || per(me) > per(prev) };
+      if (insBest.isNew) st.insBest[run.course] = me;
     }
     if (run.mode === 'boss') {
       const pct = summary.max ? summary.pts / summary.max : 0;
@@ -207,5 +211,7 @@
   };
 
   P.tileName = (L) => LV_NAME[L] || 'fog';
+  // The words a player sees for each state, the same on every screen.
+  P.STATE = { fog: 'Never tried', seen: 'Tried', fragile: 'Shaky', solid: 'Solid', proven: 'Proven' };
   P.featsEarned = function () { const pr = P.ensure(); return FEATS.map((f) => Object.assign({ earned: pr.feats[f.id] || 0 }, f)); };
 })(typeof window !== 'undefined' ? window : globalThis);

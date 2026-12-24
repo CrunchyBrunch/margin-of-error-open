@@ -2,32 +2,55 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Margin of Error</title>
-<meta name="description" content="A study roguelite: solve exam-style problems on paper, bet your confidence, and hunt the errors that hunt you.">
-<meta name="theme-color" content="#070a0f">
+<meta name="description" content="A study roguelite: solve exam problems on paper, bet your confidence, and hunt the errors that hunt you.">
+<meta name="theme-color" content="#060709">
 <meta name="color-scheme" content="dark">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Margin">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/depths.css">
+<link rel="stylesheet" href="css/light.css">
+<link rel="stylesheet" href="css/stage.css">
+<link rel="stylesheet" href="css/book.css">
+<style>#phone { display: none; }
+@media (max-width: 839px) and (pointer: coarse) { body > :not(#phone) { display: none !important; } #phone { display: grid; place-content: center; gap: 14px; min-height: 100vh; padding: 32px; text-align: center; font: 17px/1.5 system-ui; color: #bdb6aa; background: #060709; } #phone b { font: italic 34px/1.2 Palatino, Georgia, serif; color: #f0e9dd; } #phone a { color: #ffb547; } }</style>
 </head>
 <body>
-<canvas id="scope" aria-hidden="true"></canvas>
+<div id="phone"><b>Bring a bigger light.</b><span>This game needs a computer: Chrome or Edge, a wide window, and paper.</span><a href="https://github.com/CrunchyBrunch/margin-of-error-open">See what it is</a></div>
+<canvas id="scene" aria-hidden="true"></canvas>
 <div id="grain" aria-hidden="true"></div>
-<div id="app"><main style="padding:40px;font-family:system-ui;color:#a9b6c6">Loading Margin of Error…<noscript> This game needs JavaScript.</noscript></main></div>
+<div id="app"><main style="padding:40px;font-family:system-ui;background:#060709;color:#bdb6aa">Loading Margin of Error…<noscript> This game needs JavaScript.</noscript></main></div>
+<script>
+  // Opened from inside a zip, this page arrives alone, without the rest of the game.
+  addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') document.querySelector('#app main').textContent = 'The rest of the game is missing. If you downloaded a zip, unpack all of it first (right-click, Extract All). Then open index.html in the new folder.'; }, true);
+</script>
 <script src="js/util.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/graph.js"></script>
+<script src="js/forge.js"></script>
+<script src="js/ingest.js"></script>
+<script src="js/notes.js"></script>
+<script src="js/shelf.js"></script>
+<script src="js/safe.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/relight.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/trip.js"></script>
 <script src="js/art.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/packs/emch212.js"></script>
 <script src="js/packs/math220.js"></script>
+<script src="js/descent.js"></script>
+<script src="js/book.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/courses.js"></script>
+<script src="js/dive.js"></script>
 <script src="js/pad.js"></script>
 <script src="js/app.js"></script>
 </body>

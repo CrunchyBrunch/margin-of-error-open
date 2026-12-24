@@ -1,6 +1,6 @@
 /* Matrices (first-course linear algebra). No calculator.
    Every problem is generated from random numbers or written for this project.
-   No item reproduces an exam, homework, quiz or textbook exercise. tests/verify.js checks for source tags. */
+   No item reproduces an exam, homework, quiz or textbook exercise. */
 (function (G) {
   'use strict';
   const rad = (f) => (/\//.test(f) ? '√(' + f + ')' : '√' + f); // √(4/13), never the ambiguous √4/13
@@ -153,8 +153,8 @@
     const c = [rng.nz(-3, 3), rng.nz(-3, 3)];
     let b = u.map((x, i) => c[0] * x + c[1] * v[i]);
     if (!yes) { const w = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const g = Math.abs(w.reduce((a, x) => M.gcd(a, x), 0)) || 1; b = b.map((x, i) => x + w[i] / g); }
-    const steps = [{ kind: 'choice', label: 'Is b in Span{u, v}?', options: ['Yes', 'No — the augmented system is inconsistent'], answer: yes ? 0 : 1 }];
-    if (yes) steps.push(vecStep({ label: 'Weights (x₁, x₂) with x₁u + x₂v = b', answer: c }));
+    const steps = [{ kind: 'choice', label: 'Is b in Span{u, v}?', options: ['Yes', 'No'], answer: yes ? 0 : 1 }];
+    steps.push(vecStep({ label: 'Weights (x₁, x₂) with x₁u + x₂v = b', answer: yes ? c : [0, 0], na: !yes, showIf: { step: 0, value: 0 } }));
     return { surface: yes ? 'yes' : 'no', prompt: 'Let u = ' + vH(u) + ', v = ' + vH(v) + ', b = ' + vH(b) + '. Determine whether b is a linear combination of u and v; if so, find the weights.',
       steps, solution: eq('Row reduce [u v | b] = ' + matH(rref(T([u, v, b])).R, true), yes ? 'Consistent: b = <b>' + c[0] + 'u + ' + c[1] + 'v</b>' : 'Last row [0 0 | nonzero] → <b>not</b> in the span') };
   } });
@@ -181,7 +181,7 @@
     if (dep) { c = [rng.nz(-3, 3), rng.nz(-3, 3)]; v3 = v1.map((x, i) => c[0] * x + c[1] * v2[i]); }
     else { do { v3 = [rng.int(-3, 3), rng.int(-3, 3), rng.int(-3, 3)]; } while (M.rankOf([v1, v2, v3]) < 3); }
     const steps = [{ kind: 'choice', label: 'The set {v₁, v₂, v₃} is', options: ['linearly independent', 'linearly dependent'], answer: dep ? 1 : 0 }];
-    if (dep) steps.push(vecStep({ label: 'Coefficients (c₁, c₂, c₃) of a nontrivial relation c₁v₁ + c₂v₂ + c₃v₃ = 0', answer: [c[0], c[1], -1], parallel: true }));
+    steps.push(vecStep({ label: 'Coefficients (c₁, c₂, c₃) of a nontrivial relation c₁v₁ + c₂v₂ + c₃v₃ = 0', answer: dep ? [c[0], c[1], -1] : [0, 0, 1], parallel: true, na: !dep, showIf: { step: 0, value: 1 } }));
     return { surface: dep ? 'dep' : 'indep', points: 7,
       prompt: 'v₁ = ' + vH(v1) + ', v₂ = ' + vH(v2) + ', v₃ = ' + vH(v3) + '. Determine whether the set is linearly independent. If dependent, find a dependence relation.',
       triage: { q: 'Test?', a: 'Row reduce [v₁ v₂ v₃]. A free variable ⇔ dependent; its null-space vector gives the relation.' },
@@ -276,7 +276,8 @@
         solution: eq('det A = ' + d, 'A⁻¹ = (1/' + d + ')' + matH([[A[1][1], -A[0][1]], [-A[1][0], A[0][0]]]) + ' = ' + matH(Ai)) };
     }
     const A = unimod(rng, 3, 4), Ai = inv(A);
-    return { surface: '3x3', points: 8, prompt: 'Find A⁻¹ by row reducing [A | I], where A = ' + matH(A) + '.', steps: [{ kind: 'mat', label: 'A⁻¹', answer: Ai, display: 'see solution' }], solution: eq('[A | I] ~ [I | A⁻¹]: A⁻¹ = ' + matH(Ai), 'Check: A·A⁻¹ = I') };
+    return { graph: { given: { X: [Ai, 'A⁻¹'] }, lines: [['R', 'X * 1', 'A⁻¹', '']], ans: ['R'] },
+      surface: '3x3', points: 8, prompt: 'Find A⁻¹ by row reducing [A | I], where A = ' + matH(A) + '.', steps: [{ kind: 'mat', label: 'A⁻¹', answer: Ai, display: 'see solution' }], solution: eq('[A | I] ~ [I | A⁻¹]: A⁻¹ = ' + matH(Ai), 'Check: A·A⁻¹ = I') };
   } });
 
   // ---- Ch 3 ----
@@ -288,7 +289,8 @@
     else A = [[rng.int(-3, 4), rng.int(-3, 4), rng.int(-3, 4)], [rng.int(-3, 4), rng.int(-3, 4), rng.int(-3, 4)], [rng.int(-3, 4), rng.int(-3, 4), rng.int(-3, 4)]];
     const d = det(A);
     const noSign = s === '3x3' ? A[0][0] * det([[A[1][1], A[1][2]], [A[2][1], A[2][2]]]) + A[0][1] * det([[A[1][0], A[1][2]], [A[2][0], A[2][2]]]) + A[0][2] * det([[A[1][0], A[1][1]], [A[2][0], A[2][1]]]) : null;
-    return { surface: s, prompt: 'Compute det A for A = ' + matH(A) + '.', steps: [exprStep({ label: 'det A', answer: d, traps: noSign != null && noSign !== d ? [{ id: 'cofactor_sign', value: noSign }] : [] })],
+    return { graph: s !== '3x3' ? undefined : { given: Object.fromEntries('abcdefghi'.split('').map((k, i) => [k, [A[Math.floor(i / 3)][i % 3], 'row ' + (Math.floor(i / 3) + 1) + ', column ' + (i % 3 + 1)]])), lines: [['m1', 'e * i - f * h', 'Minor 1', 'Cover row 1 and column 1.'], ['m2', 'd * i - f * g', 'Minor 2', 'Cover row 1 and column 2.'], ['m3', 'd * h - e * g', 'Minor 3', 'Cover row 1 and column 3.'], ['D', 'a * m1 - b * m2 + c * m3', 'det A', 'Signs go + − +.']], ans: ['D'] },
+      surface: s, prompt: 'Compute det A for A = ' + matH(A) + '.', steps: [exprStep({ label: 'det A', answer: d, traps: noSign != null && noSign !== d ? [{ id: 'cofactor_sign', value: noSign }] : [] })],
       solution: eq(s === 'tri' ? 'Triangular → product of the diagonal = <b>' + d + '</b>' : s === '4x4' ? 'Expand down column 1 (one nonzero entry), then along the last row → <b>' + d + '</b>' : 'Cofactor expansion along row 1 (+ − +) → <b>' + d + '</b>') };
   } });
 
@@ -348,7 +350,7 @@
     const s = rng.pick(['nul', 'row', 'lefteq', 'piv']);
     if (s === 'nul') return { surface: s, prompt: 'A is ' + m + ' × ' + n + ' with rank ' + r + '. What is dim Nul A?', steps: [exprStep({ label: 'dim Nul A', answer: n - r, traps: [{ id: 'free_basic', value: m - r }] })], solution: eq('rank + dim Nul = number of COLUMNS: ' + r + ' + dim Nul = ' + n + ' → <b>' + (n - r) + '</b>') };
     if (s === 'row') return { surface: s, prompt: 'A is ' + m + ' × ' + n + ' with a ' + (n - r) + '-dimensional null space. What is dim Row A?', steps: [exprStep({ label: 'dim Row A', answer: r, traps: [{ id: 'free_basic', value: m - (n - r) }] })], solution: eq('dim Row A = rank = n − dim Nul = ' + n + ' − ' + (n - r) + ' = <b>' + r + '</b>') };
-    if (s === 'lefteq') { const mm = rng.int(4, 9), k = rng.int(2, mm - 1); return { surface: s, prompt: 'A ' + mm + ' × ' + mm + ' matrix has ' + k + ' pivot positions. How many free variables does Ax = 0 have, and is A invertible?', steps: [exprStep({ label: 'Free variables', answer: mm - k }), { kind: 'choice', label: 'Invertible?', options: ['Yes', 'No'], answer: 1 }], solution: eq(mm + ' − ' + k + ' = <b>' + (mm - k) + '</b> free variables → not invertible (needs ' + mm + ' pivots)') }; }
+    if (s === 'lefteq') { const mm = rng.int(4, 9); let k = rng.int(2, mm - 1); if (rng.chance(0.4)) k = mm; const full = k === mm; return { surface: s, prompt: 'A ' + mm + ' × ' + mm + ' matrix has ' + k + ' pivot positions. How many free variables does Ax = 0 have, and is A invertible?', steps: [exprStep({ label: 'Free variables', answer: mm - k }), { kind: 'choice', label: 'Invertible?', options: ['Yes', 'No'], answer: full ? 0 : 1 }], solution: eq(mm + ' − ' + k + ' = <b>' + (mm - k) + '</b> free variables → ' + (full ? 'a pivot in every column, so A is <b>invertible</b>' : '<b>not</b> invertible (needs ' + mm + ' pivots)')) }; }
     return { surface: s, prompt: 'A is ' + m + ' × ' + n + ' and Col A is a ' + r + '-dimensional subspace of ℝ<sup>' + m + '</sup>. How many pivot columns does A have, and how many free variables does Ax = 0 have?', steps: [exprStep({ label: 'Pivot columns', answer: r }), exprStep({ label: 'Free variables', answer: n - r, traps: [{ id: 'free_basic', value: m - r }] })], solution: eq('Pivots = dim Col A = ' + r + '; free = n − rank = <b>' + (n - r) + '</b>') };
   } });
 
@@ -370,7 +372,7 @@
       for (let t = 1; !isEv && (M.parallel(v, E.v[0]) || M.parallel(v, E.v[1]) || (!v[0] && !v[1])); t++) v = [E.v[1][0] + t, E.v[1][1] + (t > 3 ? 1 : 0)];
       const Av = mv(E.A, v);
       return { surface: s, prompt: 'Is v = ' + vH(v) + ' an eigenvector of A = ' + matH(E.A) + '? If so, for which eigenvalue?',
-        steps: [{ kind: 'choice', label: 'Eigenvector?', options: ['Yes', 'No — Av is not a multiple of v'], answer: isEv ? 0 : 1 }].concat(isEv ? [exprStep({ label: 'λ', answer: E.l[1] })] : []),
+        steps: [{ kind: 'choice', label: 'Eigenvector?', options: ['Yes', 'No'], answer: isEv ? 0 : 1 }, exprStep({ label: 'λ', answer: isEv ? E.l[1] : 0, na: !isEv, showIf: { step: 0, value: 0 } })],
         solution: eq('Av = ' + vH(Av) + (isEv ? ' = ' + E.l[1] + '·v → eigenvalue <b>' + E.l[1] + '</b>' : ' — not a multiple of v → <b>not</b> an eigenvector')) };
     }
     return { surface: s, points: 9, prompt: 'Find the eigenvalues of A = ' + matH(E.A) + ' and an eigenvector for the larger eigenvalue.',
@@ -428,7 +430,8 @@
     let u, y; do { u = [rng.int(-3, 3), rng.int(-3, 3)]; y = [rng.int(-5, 6), rng.int(-5, 6)]; } while (!dot(u, u) || !dot(y, u));
     const k = dot(y, u) / dot(u, u), yh = u.map((x) => k * x), z = y.map((x, i) => x - yh[i]);
     const dist2 = dot(z, z);
-    return { surface: 'line', prompt: 'Let y = ' + vH(y) + ' and u = ' + vH(u) + '. Find the orthogonal projection of y onto L = Span{u}, and the distance from y to L.',
+    return { graph: { given: { y: [y, 'y', 'v'], u: [u, 'u', 'v'] }, lines: [['d', 'dot(y, u)', 'y·u', ''], ['n', 'dot(u, u)', 'u·u', 'The length squared, no root.'], ['k', 'd / n', 'Weight', ''], ['p', 'k * u', 'ŷ', 'A multiple of u.'], ['z', 'y - p', 'z = y − ŷ', 'What is left over.'], ['dist', 'norm(z)', 'Distance', 'The length of what is left.']], ans: ['p', 'dist'] },
+      surface: 'line', prompt: 'Let y = ' + vH(y) + ' and u = ' + vH(u) + '. Find the orthogonal projection of y onto L = Span{u}, and the distance from y to L.',
       steps: [vecStep({ label: 'ŷ = proj_L y', answer: yh, display: vH(yh), traps: [{ id: 'proj_norm', value: u.map((x) => (dot(y, u) / Math.sqrt(dot(u, u))) * x) }] }), exprStep({ label: 'Distance', answer: Math.sqrt(dist2), display: rad(fr(dist2)) })],
       solution: eq('ŷ = (y·u / u·u)u = (' + dot(y, u) + '/' + dot(u, u) + ')' + vH(u) + ' = <b>' + vH(yh) + '</b>', 'z = y − ŷ = ' + vH(z) + ', distance = ‖z‖ = <b>' + rad(fr(dist2)) + '</b>') };
   } });
@@ -449,7 +452,8 @@
     let x1, x2; do { x1 = [rng.int(-2, 2), rng.int(-2, 2), rng.int(-2, 2)]; x2 = [rng.int(-3, 3), rng.int(-3, 3), rng.int(-3, 3)]; } while (!dot(x1, x1) || M.rankOf([x1, x2]) < 2);
     const k = dot(x2, x1) / dot(x1, x1), v2 = x2.map((x, i) => x - k * x1[i]);
     const wrong = x2.map((x, i) => x - (dot(x2, x1) / Math.sqrt(dot(x1, x1))) * x1[i]);
-    return { surface: 'gs2', points: 8, prompt: 'Apply Gram–Schmidt to x₁ = ' + vH(x1) + ', x₂ = ' + vH(x2) + ' to get an orthogonal basis {v₁, v₂} for Span{x₁, x₂}.',
+    return { graph: { given: { x1: [x1, 'x₁', 'v'], x2: [x2, 'x₂', 'v'] }, lines: [['v1', 'x1 * 1', 'v₁', 'Keep the first vector.'], ['d', 'dot(x2, v1)', 'x₂·v₁', ''], ['n', 'dot(v1, v1)', 'v₁·v₁', 'The length squared, no root.'], ['k', 'd / n', 'Weight', ''], ['v2', 'x2 - k * v1', 'v₂', 'Take out the part along v₁.']], ans: ['v1', 'v2'] },
+      surface: 'gs2', points: 8, prompt: 'Apply Gram–Schmidt to x₁ = ' + vH(x1) + ', x₂ = ' + vH(x2) + ' to get an orthogonal basis {v₁, v₂} for Span{x₁, x₂}.',
       steps: [vecStep({ label: 'v₁', answer: x1, parallel: true }), vecStep({ label: 'v₂ (any nonzero multiple)', answer: v2, parallel: true, traps: [{ id: 'proj_norm', value: wrong }] })],
       solution: eq('v₁ = x₁', 'v₂ = x₂ − (x₂·v₁ / v₁·v₁)v₁ = ' + vH(x2) + ' − (' + dot(x2, x1) + '/' + dot(x1, x1) + ')' + vH(x1) + ' = <b>' + vH(v2) + '</b>', 'Check v₁·v₂ = 0. Normalize each for an orthonormal basis.') };
   } });
@@ -663,12 +667,12 @@
   } });
 
   M.registerPack({
-    id: 'math220', code: 'MATRICES', title: 'Linear algebra', exam: '2026-12-16T10:10:00',
+    id: 'math220', code: 'MATRICES', title: 'Linear algebra',
     hue: 90, calculator: false, exact: true,
     format: 'No calculator or notes. Exact arithmetic. Show your work on paper, and give reasons for true/false answers.',
     blueprint: { C: 0.3, S: 0.3, L: 0.4 },
     boss: { n: 10, min: 45 },
-    topics: { 1: 'Ch 1 · Systems & linear transformations', 2: 'Ch 2 · Matrix algebra', 3: 'Ch 3 · Determinants', 4: 'Ch 4 · Vector spaces', 5: 'Ch 5 · Eigen & diagonalization', 6: 'Ch 6 · Orthogonality & least squares', 7: 'Ch 7 · Symmetric matrices & SVD', TF: 'Always true?' },
+    topics: { 1: 'Systems and linear maps', 2: 'Matrix algebra', 3: 'Determinants', 4: 'Vector spaces', 5: 'Eigenvalues', 6: 'Projections and least squares', 7: 'Symmetric matrices and SVD', TF: 'Always true?' },
     gauntlets: [
       { name: 'Determinant Doubles', kcs: ['math220.detprops', 'math220.detprops', 'math220.det', 'math220.tf'] },
       { name: 'Span or Spill', kcs: ['math220.span', 'math220.indep', 'math220.onto', 'math220.rank'] },

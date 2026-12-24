@@ -12,6 +12,8 @@
    - Changing-state sound (a melody) disrupts working memory more than steady-state sound (the irrelevant-sound
      effect). So while you solve, the melody drops out and the groove simplifies to a predictable pulse.
      The theme returns between problems. Mock exams stay near-silent, like the exam room.
+   - A dive goes under the ground. The deeper you are, the more rock lies between you and the band: the treble goes, the
+     echo grows, water drips between rooms. Surfacing opens it all again. Drips never sound while you solve.
    - Gauntlets are a short special event: a driving double-time arrangement that builds over the three items.
 
    Signal chain: instruments → layer gains → sidechain pump → mix → tape wow → tone → music volume → duck → master.
@@ -26,8 +28,15 @@
   };
   // A and B: 4 chords each, 2 bars per chord, as scale degrees of the course mode.
   const COURSES = {
+    d_dorian: { root: 50, mode: 'dorian', bpm: 88, swing: 0.17, A: [0, 3, 2, 6], B: [2, 1, 0, 3] },   // D dorian: Dm9 G9 Fmaj9 Cmaj9 | Fmaj9 Em9 Dm9 G9
+    a_aeolian: { root: 45, mode: 'aeolian', bpm: 84, swing: 0.2, A: [5, 4, 3, 0], B: [3, 6, 2, 4] },   // A aeolian: Fmaj9 Em7 Dm9 Am9 | Dm9 G9 Cmaj9 Em7
+    e_lydian: { root: 52, mode: 'lydian', bpm: 94, swing: 0.12, A: [0, 1, 5, 4], B: [5, 2, 1, 4] },    // E lydian: Emaj9 F#9 C#m9 Bmaj9 | C#m9 G#m9 F#9 Bmaj9
     math220: { root: 48, mode: 'ionian', bpm: 90, swing: 0.15, A: [0, 5, 1, 4], B: [3, 2, 5, 1] },  // C ionian: Cmaj9 Am9 Dm9 G9 | Fmaj9 Em7 Am9 Dm9
+    g_dorian: { root: 55, mode: 'dorian', bpm: 96, swing: 0.14, A: [0, 3, 6, 2], B: [3, 0, 1, 6] },  // G dorian: Gm9 C9 Fmaj9 Bbmaj9 | C9 Gm9 Am9 Fmaj9
+    emch212: { root: 47, mode: 'aeolian', bpm: 86, swing: 0.18, A: [0, 5, 3, 4], B: [5, 2, 3, 6] }, // B aeolian: Bm9 Gmaj9 Em9 F#m7 | Gmaj9 Dmaj9 Em9 A9
   };
+  // A course you bring yourself has no key of its own yet: it borrows one, always the same.
+  const KEYS = Object.keys(COURSES), keyOf = (id) => COURSES[id] || COURSES[id && M.hashStr ? KEYS[M.hashStr('key' + id) % KEYS.length] : 'emch212'];
   // Layer levels per scene. lp = keys low-pass (Hz). groove = drum/bass pattern. comp = keyboard rhythm.
   const SCENES = {
     home: { keys: 1, pad: 0.3, bass: 1, drums: 0.8, lead: 0.9, counter: 0.75, arp: 0, tension: 0, strings: 0.6, crackle: 0.7, lp: 2600, groove: 'lofi', comp: 'lofi' },
@@ -38,7 +47,14 @@
     debrief: { keys: 1, pad: 0.35, bass: 1, drums: 0.9, lead: 1, counter: 0.85, arp: 0, tension: 0, strings: 0.8, crackle: 0.6, lp: 3400, groove: 'lofi', comp: 'lofi' },
     boss: { keys: 0, pad: 0.18, bass: 0, drums: 0, lead: 0, counter: 0, arp: 0, tension: 0, strings: 0, crackle: 0.35, lp: 650, groove: 'none', comp: 'none' },
   };
-  const LAYERS = ['keys', 'pad', 'bass', 'drums', 'lead', 'counter', 'arp', 'tension', 'strings', 'crackle'];
+  // Under the ground, between rooms: the band is far above you, the theme echoes, water drips.
+  // One hit left: the drone comes up, a heartbeat takes the place of the drums, the bass stays on one note. Still no melody, because you are solving.
+  SCENES.last = { keys: 0.52, pad: 0.89, bass: 0.96, drums: 0.82, lead: 0, counter: 0, arp: 0, tension: 1, strings: 0.4, crackle: 0.3, lp: 1150, groove: 'heart', comp: 'hold' };
+  SCENES.shaft = { keys: 0.8, pad: 0.65, bass: 0.7, drums: 0.3, lead: 0.8, counter: 0.5, arp: 0, tension: 0, strings: 0.5, crackle: 0.2, lp: 1900, groove: 'half', comp: 'hold', drips: 0.045 };
+  // All lamps are out: no band at all, only the dark and one match.
+  SCENES.dark = { keys: 0, pad: 0.3, bass: 0, drums: 0, lead: 0, counter: 0, arp: 0, tension: 0.14, strings: 0, crackle: 0.3, lp: 600, groove: 'none', comp: 'none', drips: 0.06 };
+  SCENES.home.wind = 1; SCENES.debrief.wind = 0.5; // night air over the campus
+  const LAYERS = ['wind', 'keys', 'pad', 'bass', 'drums', 'lead', 'counter', 'arp', 'tension', 'strings', 'crackle'];
 
   // Drum grooves, one bar of 16ths. X 1.0 · x .75 · o .5 · - .28 · ? ghost (.35, 45% of the time)
   const GROOVES = {
@@ -48,6 +64,7 @@
     ],
     lofiFill: { k: 'X......x..X.....', s: '....X.......X?xX', h: 'x.o.x.o.x.o.x...', oh: '', sh: 'o-o-o-o-o-o-o-o-' },
     soft: [{ k: 'o.........-.....', r: '............-...', sh: '-.-.-.-.-.-.-.-.' }],
+    heart: [{ k: 'X.x.....X.o.....', s: '................', h: '-...-...-...-...' }],
     half: [{ k: 'X...............', s: '........x.......', h: '-.-.-.-.-.-.-.-.' }],
     drive: [{ k: 'X...x...X...x...', s: '....X.......X...', h: 'xoxoxoxoxoxoxoxo', oh: '..o...o...o...o.' }],
     driveFill: { k: 'X...x...X...x...', s: '....X.......XxXX', h: 'xoxoxoxoxoxoxoxo', oh: '..o...o.........' },
@@ -59,6 +76,7 @@
     lofi: [[0, 'R', 5, 0.95], [10, 'R', 3, 0.7], [14, 'A', 2, 0.55]],
     soft: [[0, 'R', 14, 0.75]],
     half: [[0, 'R', 15, 0.8]],
+    heart: [[0, 'R', 5, 0.9], [8, 'R', 5, 0.7]],
     drive: [[0, 'R', 1.6, 1], [2, 'R', 1.6, 0.6], [4, 'O', 1.6, 0.8], [6, 'R', 1.6, 0.6], [8, 'R', 1.6, 0.9], [10, '5', 1.6, 0.6], [12, 'O', 1.6, 0.8], [14, 'A', 1.6, 0.7]],
     none: [],
   };
@@ -98,9 +116,9 @@
   // ======================================================================================================
   function Engine(ctx, opt) {
     opt = opt || {};
-    const E = { ctx, mood: { scene: 'home', course: 'math220', ambush: false, intensity: 0 }, streak: 0, chord: [50, 53, 57, 60], onBeat: null };
-    const course = () => COURSES[E.mood.course] || COURSES.math220;
-    const sceneName = () => (E.mood.scene === 'solve' && E.mood.ambush ? 'ambush' : SCENES[E.mood.scene] ? E.mood.scene : 'home');
+    const E = { ctx, mood: { scene: 'home', course: 'emch212', ambush: false, intensity: 0 }, streak: 0, chord: [50, 53, 57, 60], onBeat: null };
+    const course = () => keyOf(E.mood.course);
+    const sceneName = () => (E.mood.scene === 'solve' && E.mood.ambush ? (E.mood.intensity >= 3 ? 'last' : 'ambush') : SCENES[E.mood.scene] ? E.mood.scene : 'home');
 
     // ---------- buffers ----------
     function noiseBuf(sec, kind) {
@@ -142,8 +160,9 @@
     const lowShelf = filt('lowshelf', 140, null); lowShelf.gain.value = 2;
     const highShelf = filt('highshelf', 9000, null); highShelf.gain.value = -2.5;
     const musicVol = gain(opt.offline ? 0.95 * 0.36 : 0); const duck = gain(1); // offline: default volume
-    mix.connect(wow); wow.connect(lowShelf); lowShelf.connect(highShelf); highShelf.connect(musicVol); musicVol.connect(duck); duck.connect(master);
+    mix.connect(wow); wow.connect(lowShelf); lowShelf.connect(highShelf); const rock = filt('lowpass', 16000, 0.5); highShelf.connect(rock); rock.connect(musicVol); musicVol.connect(duck); duck.connect(master); // rock: what lies between you and the band
     const musicVerb = gain(0.32, verbIn); duck.connect(musicVerb);
+    const dripVerb = gain(2.2, mix); // drips go through the music volume, so the slider and the mute still rule them
     E.musicVol = musicVol; E.duck = duck;
 
     const L = {};
@@ -200,6 +219,8 @@
     }
     { const air = ctx.createBufferSource(); air.buffer = noiseBuf(5, 'brown'); air.loop = true; const af = filt('lowpass', 380, 0.5); const ag = gain(0.1, L.crackle); air.connect(af); af.connect(ag); air.start(); }
     { const cr = ctx.createBufferSource(); cr.buffer = noiseBuf(6.3, 'crackle'); cr.loop = true; const cf = filt('bandpass', 2600, 0.5); const cg = gain(0.11, L.crackle); cr.connect(cf); cf.connect(cg); cr.start(); }
+
+    { const wd = ctx.createBufferSource(); wd.buffer = noiseBuf(7, 'white'); wd.loop = true; const wf = filt('bandpass', 420, 0.8), wg = gain(0.02, L.wind); wd.connect(wf); wf.connect(wg); lfo(0.07, 170, wf.frequency); lfo(0.11, 0.011, wg.gain); wd.start(); L.wind.connect(mix); }
 
     E._nodes = { verb, verbIn, padVoices, tension: () => tensionVoices, L, mix, wow };
     // ---------- harmony ----------
@@ -375,7 +396,9 @@
       const enteringGauntlet = name === 'gauntlet' && E.curName !== 'gauntlet';
       E.cur = s; E.curName = name;
       const k = fast || enteringGauntlet ? 0.06 : tc;
-      LAYERS.forEach((l) => L[l].gain.setTargetAtTime(s[l], t, k));
+      const lamps = E.mood.lamps == null ? 1 : E.mood.lamps, thin = { drums: 0.45 + 0.55 * lamps, strings: lamps, counter: lamps }; // as your lamps go out, the band thins
+      LAYERS.forEach((l) => L[l].gain.setTargetAtTime((s[l] || 0) * (thin[l] == null ? 1 : thin[l]), t, k));
+      { const d = (E.mood.depth || 0) * (name === 'gauntlet' || name === 'ambush' || name === 'last' ? 0.45 : 1); rock.frequency.setTargetAtTime(Math.min(16000, 16000 * Math.pow(0.042, d) * Math.pow(2, 1.3 * (E.mood.glow || 0))), t, fast ? 0.05 : E.mood.glow < 0 ? 0.12 : 0.6); musicVerb.gain.setTargetAtTime(0.32 + 0.42 * d, t, fast ? 0.05 : 0.7); } // deeper is darker and wider
       tensionOn(s.tension > 0.01 && !E.silent, t); // no drone while music is muted
       keysLP.frequency.setTargetAtTime(s.lp, t, k);
       const inten = E.mood.intensity || 0;
@@ -388,7 +411,7 @@
     }
     E.setMood = function (m, instant) {
       const prev = E.mood;
-      E.mood = { scene: m.scene || 'home', course: m.course || prev.course, ambush: !!m.ambush, intensity: m.intensity || 0 };
+      E.mood = { scene: m.scene || 'home', course: m.course || prev.course, ambush: !!m.ambush, intensity: m.intensity || 0, depth: Math.max(0, Math.min(1, m.depth || 0)), glow: m.glow || 0, lamps: m.lamps == null ? 1 : m.lamps, fire: m.fire || 0 };
       if (E.mood.course !== prev.course) E.courseChanged = true;
       pending = true;
       if (instant) applyScene(ctx.currentTime, true);
@@ -428,6 +451,11 @@
       });
     }
 
+    // One drop of water somewhere in the shaft: a falling blip, almost all echo.
+    function drip(t) {
+      const f = mtof(pick(voicing || [62, 65, 69, 72]) + 24) * rand(0.98, 1.02), o = osc('sine', f * 1.5, t), g = envGain(t, 0.002, rand(0.012, 0.035), 0.035, null, null, null), p = ctx.createStereoPanner ? ctx.createStereoPanner() : gain(1);
+      if (p.pan) p.pan.value = rand(-0.8, 0.8); o.frequency.exponentialRampToValueAtTime(f, t + 0.035); o.connect(g); g.connect(p); const wet = gain(0.9), dry = gain(0.25); p.connect(wet); p.connect(dry); wet.connect(dripVerb); dry.connect(mix); o._t = t; stopAll([o], t + 0.4);
+    }
     function playRow(row, pos, fn, t, extra) {
       if (!row) return;
       const c = row[pos]; if (!c || c === '.') return;
@@ -452,6 +480,8 @@
       const tt = pos % 2 === 1 ? t + K().swing * stepDur * (E.curName === 'gauntlet' ? 0.3 : 1) : t;
       const cur = E.cur, name = E.curName, inten = E.mood.intensity || 0;
 
+      if (cur.drips && Math.random() < cur.drips) drip(tt);
+      if (E.mood.fire && Math.random() < 0.42) for (let i = 0, n = Math.random() < 0.2 ? 3 : 1; i < n; i++) noise(tt + rand(0, 0.11), rand(0.004, 0.016), { f: rand(900, 4200), q: rand(1.2, 4), gain: rand(0.02, 0.075), wet: 0.15, pan: rand(-0.35, 0.35) }); // wood that burns
       // drums
       if (cur.drums > 0.01 && cur.groove !== 'none') {
         let pat;
@@ -521,7 +551,7 @@
       n.connect(o.out || sfxBus);
       if (o.wet && !o.out) { const w = gain(o.wet); n.connect(w); w.connect(sfxWet); }
     }
-    function env(g, t, a, peak, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+    function env(g, t, a, peak, d) { g.gain.value = 0; /* a source can start a sample before its envelope: at full volume that was a click */ g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
     function voice(f, t, dur, o) {
       o = o || {};
       const a = o.a || 0.004;
@@ -555,6 +585,7 @@
       const now = t || ctx.currentTime;
       duck.gain.cancelScheduledValues(now); duck.gain.setTargetAtTime(level, now, 0.05); duck.gain.setTargetAtTime(1, now + hold, 0.7);
     }
+    const clampI = (i) => Math.max(0, Math.min(7, i | 0));
     const SFX = {
       ui(t) { noise(t, 0.02, { f: 2600, q: 1.4, gain: 0.035 }); voice(cn(3, 2), t, 0.05, { type: 'triangle', gain: 0.018, detune: rand(-8, 8) }); },
       select(t, k) { voice(sn((+k || 0) * 2, 2), t, 0.16, { type: 'triangle', gain: 0.05, lp: 3200, wet: 0.25 }); noise(t, 0.015, { f: 3000, q: 2, gain: 0.025 }); },
@@ -646,6 +677,31 @@
         const fn = LEADS[id] || LEADS.rhodes; const sd = stepDur;
         [[0, 4, 2], [2, 6, 2], [4, 8, 6]].forEach(([st, off, len]) => fn(t + st * sd, 60 + mod(ch.rootPc - 60, 12) + ch.iv(off), len * sd, 0.85, sfxBus));
       },
+      // a doorway answers your lantern; a line of the solution lights
+      hover(t, i) { voice(cn(clampI(i), 1), t, 0.7, { type: 'triangle', a: 0.03, lp: 1500, gain: 0.014, wet: 0.7 }); },
+      line(t, i) { voice(cn(clampI(i), 1), t, 1.1, { fm: 2, idx: 0.5, gain: 0.06, wet: 0.45, pan: -0.2 + 0.1 * clampI(i) }); if (!i) voice(cn(0, 0), t, 1.4, { type: 'triangle', lp: 900, gain: 0.05, wet: 0.3 }); },
+      // the campus bell, once, as you leave the surface
+      toll(t) { const f = cn(0, 0); [[0.5, 0.05, 5], [1, 0.07, 4], [1.19, 0.035, 3], [1.5, 0.03, 2.6], [2, 0.04, 2.2], [2.74, 0.02, 1.4], [3.76, 0.012, 0.9]].forEach(([q, v, d]) => voice(f * q, t, d, { gain: v, a: 0.003, wet: 0.7 })); noise(t, 0.05, { f: 2400, q: 1.2, gain: 0.03, wet: 0.5 }); noise(t + 0.5, 0.9, { f: 320, to: 1300, q: 0.7, a: 0.4, gain: 0.03, wet: 0.4 }); },
+      // a Warden falls and a beacon catches: the bell again, and the chord opens upward
+      beacon(t) { SFX.toll(t); for (let i = 0; i < 8; i++) voice(cn(i, 1), t + 0.25 + i * 0.09, 2.2, { fm: 2, idx: 0.5, gain: 0.05, wet: 0.6, pan: -0.5 + i * 0.14 }); for (let i = 0; i < 4; i++) voice(cn(i, 1), t + 0.95, 3.4, { type: 'triangle', a: 0.6, lp: 2600, gain: 0.04, wet: 0.6 }); duckMusic(0.4, 2, t); },
+      // a drop down the shaft: air rising past you, then the ground
+      fall(t) { noise(t, 0.75, { f: 260, to: 1500, q: 0.7, a: 0.32, gain: 0.045, wet: 0.3 }); voice(cn(0, 1), t, 0.8, { to: cn(0, -1), type: 'triangle', lp: 900, gain: 0.05, wet: 0.35 }); thump(t + 0.72, 0.16); },
+      // the rope runs: air rising past you, a wheel turning far above, and the ground. s: how long
+      drop(t, s) { const d = Math.max(0.8, +s || 2); noise(t + 0.1, d, { f: 210, to: 1700, q: 0.6, a: d * 0.85, gain: 0.06, wet: 0.35 }); voice(cn(0, 1), t + 0.12, d, { to: cn(0, -1), type: 'triangle', lp: 800, a: 0.2, gain: 0.045, wet: 0.4 }); for (let i = 0; i < 7; i++) noise(t + 0.12 + d * Math.pow(i / 7, 0.72), 0.03, { f: 1500 - i * 90, q: 5, gain: 0.03, wet: 0.5, pan: i % 2 ? 0.25 : -0.25 }); thump(t + d + 0.02, 0.15); },
+      // and up again: the air gets lighter
+      climb(t, s) { const d = Math.max(0.8, +s || 2); noise(t, d, { f: 900, to: 2600, q: 0.6, a: d * 0.4, gain: 0.035, wet: 0.45 }); voice(cn(0, 0), t, d + 0.6, { to: cn(0, 1), type: 'triangle', lp: 1100, a: d * 0.5, gain: 0.05, wet: 0.5 }); },
+      // three steps on stone, away from you
+      steps(t) { for (let i = 0; i < 3; i++) { const q = t + 0.02 + i * 0.21, g = 0.5 - i * 0.11; noise(q, 0.07, { type: 'lowpass', f: 420 - i * 50, gain: g, wet: 0.35, pan: i % 2 ? 0.14 : -0.14 }); noise(q + 0.02, 0.035, { f: 1900, q: 1.4, gain: g * 0.22, wet: 0.5, pan: i % 2 ? 0.14 : -0.14 }); } },
+      // one drop on still water
+      drop1(t) { const f = cn(2, 3); voice(f * 1.6, t, 0.09, { to: f, gain: 0.05, wet: 0.9 }); voice(f, t + 0.05, 0.9, { gain: 0.022, wet: 0.9 }); },
+      spark(t) { noise(t, 0.6, { type: 'highpass', f: 5200, a: 0.35, gain: 0.02, wet: 0.6 }); voice(cn(2, 2), t + 0.02, 0.7, { to: cn(2, 3), a: 0.3, gain: 0.02, wet: 0.6 }); },
+      // a lamp goes out: a breath, and a dull glass note
+      // the room holds its breath between the bet and the verdict: s is how long
+      hold(t, s) { const d = Math.max(0.2, +s || 0.3); noise(t, d + 0.05, { type: 'bandpass', f: 380, to: 1500, q: 0.8, a: d * 0.95, gain: 0.11, wet: 0.3 }); },
+      // stone struck by light, and something large leaning in
+      strike(t) { thump(t, 0.15); noise(t, 0.16, { f: 1500, q: 1.6, gain: 0.05, wet: 0.35 }); noise(t + 0.05, 0.3, { type: 'highpass', f: 3800, a: 0.01, gain: 0.014, wet: 0.3 }); voice(cn(0, 2) * 1.414, t + 0.02, 0.7, { fm: 1.41, idx: 1.4, gain: 0.04, wet: 0.45 }); },
+      loom(t) { voice(cn(0, -1), t, 1.5, { type: 'sawtooth', lp: 240, a: 0.25, gain: 0.09, wet: 0.35 }); voice(cn(0, -1) * 1.06, t + 0.04, 1.4, { type: 'sawtooth', lp: 220, a: 0.3, gain: 0.07, wet: 0.35 }); noise(t, 1.0, { type: 'lowpass', f: 260, a: 0.35, gain: 0.05, wet: 0.4 }); },
+      lampout(t) { noise(t, 0.3, { type: 'lowpass', f: 1800, to: 260, a: 0.01, gain: 0.05, wet: 0.35 }); voice(cn(1, 2), t + 0.02, 0.5, { fm: 3.1, idx: 0.9, gain: 0.028, wet: 0.5 }); },
       drawer(t) { noise(t, 0.16, { f: 900, to: 420, q: 0.9, a: 0.04, gain: 0.035 }); },
       nope(t) { voice(cn(0, 1), t, 0.07, { type: 'square', lp: 1400, gain: 0.03 }); voice(cn(0, 1), t + 0.1, 0.09, { type: 'square', lp: 1200, gain: 0.03 }); },
       chime(t) { voice(cn(0, 2), t, 1.6, { fm: 3.5, idx: 0.8, gain: 0.07, wet: 0.5 }); voice(cn(2, 2), t + 0.25, 1.8, { fm: 3.5, idx: 0.8, gain: 0.06, wet: 0.5 }); },
@@ -666,7 +722,7 @@
   // Live wrapper
   // ======================================================================================================
   // Effects that land on the music grid (in 16ths). UI clicks stay instant.
-  const QUANT = { win: 1, win3: 1, lose: 1, lose3: 1, reveal: 1, debrief: 2, gsweep: 2, gauntlet: 4, rankup: 4, total: 1 };
+  const QUANT = { win: 1, win3: 1, lose: 1, lose3: 1, reveal: 1, debrief: 2, gsweep: 2, gauntlet: 4, rankup: 4, total: 1, beacon: 2 };
   const A = { ready: false, mood: { scene: 'home', course: null, ambush: false, intensity: 0 }, chord: [50, 53, 57, 60], beatFns: [] };
   M.audio = A;
   let ctx = null, E = null, schedTimer = null, failed = false;
@@ -729,8 +785,8 @@
   // ---------- public API ----------
   A.setMood = function (m) {
     const prev = A.mood;
-    const next = { scene: m.scene || 'home', course: m.course || prev.course, ambush: !!m.ambush, intensity: m.intensity || 0 };
-    if (next.scene === prev.scene && next.course === prev.course && next.ambush === prev.ambush && next.intensity === prev.intensity) return;
+    const next = { scene: m.scene || 'home', course: m.course || prev.course, ambush: !!m.ambush, intensity: m.intensity || 0, depth: m.depth || 0, glow: m.glow || 0, lamps: m.lamps == null ? 1 : m.lamps, fire: m.fire || 0 };
+    if (next.scene === prev.scene && next.course === prev.course && next.ambush === prev.ambush && next.intensity === prev.intensity && next.depth === prev.depth && next.glow === prev.glow && next.lamps === prev.lamps && next.fire === (prev.fire || 0)) return;
     A.mood = next;
     if (E) E.setMood(next);
   };
@@ -760,7 +816,7 @@
     const sr = o.rate || 44100, sec = o.seconds || 20;
     const octx = new OAC(2, Math.ceil(sr * sec), sr);
     const e = Engine(octx, { offline: true });
-    e.setMood({ scene: o.scene || 'home', course: o.course || 'math220', ambush: !!o.ambush, intensity: o.intensity || 0 }, true);
+    e.setMood({ scene: o.scene || 'home', course: o.course || 'emch212', ambush: !!o.ambush, intensity: o.intensity || 0, depth: o.depth || 0 }, true);
     e.start(0.02);
     e.schedule(sec);
     (o.sfx || []).forEach(([name, at, arg]) => e.sfx(name, arg, at));
@@ -779,7 +835,7 @@
       let t = ctx.currentTime + 0.01;
       if (QUANT[name] && A.begun && s.music && E.audible()) t = E.grid(QUANT[name], t);
       E.sfx(name, arg, t);
-      if (M.scopeKick) setTimeout(() => M.scopeKick(name), Math.max(0, (t - ctx.currentTime) * 1000));
+      if (M.scene) setTimeout(() => M.scene.kick(name), Math.max(0, (t - ctx.currentTime) * 1000));
     } catch (e) { /* audio unavailable */ }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
