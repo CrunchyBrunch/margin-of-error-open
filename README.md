@@ -6,6 +6,8 @@
 
 ## Play
 
+**[Play in your browser](https://crunchybrunch.github.io/margin-of-error-open/)**, or keep your own copy:
+
 1. **[Download the game](https://github.com/CrunchyBrunch/margin-of-error-open/archive/refs/heads/main.zip)**
 2. Unpack the zip. On Windows: right-click it, then *Extract All*.
 3. Double-click `index.html`. Press **Dive**.
@@ -63,4 +65,4 @@ node tests/run.js --browser    # and the game itself, in a real browser. About 5
 
 Designed and playtested by [CrunchyBrunch](https://github.com/CrunchyBrunch). AI coding agents wrote most of the code.
 
-**Licence.** None is chosen yet. Play it, read it, and ask before you reuse it. The PDF reader is Apache-2.0.
+**Licence.** [GPL-3.0](LICENSE). Play it, change it and share it, and keep what you share open. The PDF reader in `vendor/` is Mozilla's, under Apache-2.0. © 2026 CrunchyBrunch.

@@ -72,7 +72,7 @@ Scans, handwriting and sketches are not read. The game lists the files it could 
 
 ## Your progress
 
-It is stored in this browser, for this address. A double-clicked file and `localhost` are two addresses, so pick one and stay with it.
+It is stored in this browser, for this address. The website, a double-clicked file and `localhost` are three addresses, so pick one and stay with it.
 
 - **Stats → Export save** makes a file. To bring it back, drop that file on any screen.
 - One copy a day is kept for a week: **Stats → Earlier copies**.

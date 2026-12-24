@@ -1,6 +1,6 @@
 /* A first evening, from home to the stars, the way a stranger plays it: home → dive → doors → solve → bet → win → miss → nemesis → Warden → rise,
    and the nemesis again three hours later. Real mouse clicks and real keys on a fresh browser. The test only knows the answers.
-   Run: node tests/play.js [--web] [--course=math220] [--size=1280x800] [--seed=3] [--shots=DIR]
+   Run: node tests/play.js [--web] [--course=math220] [--size=1280x800] [--seed=3] [--shots=DIR] [--url=ADDRESS]
    Without --web it opens index.html as a file, the way a double-click does. Without a fast graphics card it plays the plain look. */
 'use strict';
 const { stop, fs, path, root, sleep, findBrowser, serve, launch, cdp, HELPERS } = require('./browser.js');
@@ -30,7 +30,7 @@ let pass = 0, fail = 0, n = 0; const check = (name, ok, info) => { if (ok) { pas
   }
   const mark = async () => { for (let i = 0; i < 3; i++) { const v = await look(); if (v.ph === 'self') { await js(`document.querySelectorAll('[data-act="tick"],[data-act="reasonok"]').forEach((x) => x.click()); return 1`); await click('[data-act="score"]'); } else if (v.ph === 'gmark') { await js(`document.querySelectorAll('[data-act="mtick"],[data-act="mreason"]').forEach((x) => x.click()); return 1`); await click('[data-act="gscore"]'); } else return; } };
   try {
-    await c.send('Page.navigate', { url: web ? 'http://127.0.0.1:' + srv.address().port + '/index.html' : 'file:///' + root.replace(/\\/g, '/') + '/index.html' });
+    await c.send('Page.navigate', { url: arg('url', '') || (web ? 'http://127.0.0.1:' + srv.address().port + '/index.html' : 'file:///' + root.replace(/\\/g, '/') + '/index.html') });
     for (let i = 0; i < 80; i++) { await sleep(150); try { if (await js('return !!(window.MOE && MOE.UI && document.querySelector("#main .hero"))')) break; } catch (e) { /* loading */ } } await js(HELPERS + 'return 1');
     const gl = await js(`for (let i = 0; i < 200 && !MOE.scene.why && !(MOE.stage.ready() && [1,2,3,4,5,6,7].every((k) => MOE.stage.can(k))); i++) await wait(100); return MOE.scene.ok && MOE.stage.ok;`);
     // ---------- home ----------
@@ -86,5 +86,5 @@ let pass = 0, fail = 0, n = 0; const check = (name, ok, info) => { if (ok) { pas
     check('it comes back in a new problem, and a right answer hurts it', met && met.hp === nk.hp - 1 && met.name, met || await js('const r = MOE.UI.run || (MOE.UI.debrief && MOE.UI.debrief.run); return r && { at: r.d.at, end: r.d.end, faced: r.facedNemeses, map: r.d.map.map((x) => x.map((y) => y.kind + (y.done ? "*" : "") + ">" + y.to.join("+")).join(" ")) }'));
     check('no word on any screen is broken, and nothing hangs over the edge', !seen.junk.length && seen.wide <= 0, seen); check('no uncaught errors', !c.errors.length, c.errors);
   } catch (x) { await shot('stuck').catch(() => {}); check('harness: ' + (x.stack || x), false); }
-  console.log('\n' + course + (web ? ', from a server, ' : ', as a file, ') + W + ' × ' + H + ': ' + pass + ' passed, ' + fail + ' failed'); await stop(b, c); srv.close(); process.exit(fail ? 1 : 0);
+  console.log('\n' + course + (arg('url', '') ? ', at ' + arg('url') + ', ' : web ? ', from a server, ' : ', as a file, ') + W + ' × ' + H + ': ' + pass + ' passed, ' + fail + ' failed'); await stop(b, c); srv.close(); process.exit(fail ? 1 : 0);
 })();
