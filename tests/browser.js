@@ -42,7 +42,7 @@ async function launch(exe, o) { // o.gpu: use the real graphics card, for tests/
   const proc = spawn(exe, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-first-run', '--no-default-browser-check', ...(o && o.gpu ? ['--enable-gpu', '--ignore-gpu-blocklist', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])] : ['--disable-gpu']), '--window-size=1280,900', 'about:blank'], { stdio: 'ignore' });
   const portFile = path.join(dir, 'DevToolsActivePort');
   for (let i = 0; i < 100 && !fs.existsSync(portFile); i++) await sleep(100);
-  const port = fs.readFileSync(portFile, 'utf8').split('\n')[0].trim();
+  let port = ''; for (let i = 0; i < 50 && !port; i++) { try { port = fs.readFileSync(portFile, 'utf8').split('\n')[0].trim(); } catch (e) { /* the browser is still writing it */ } if (!port) await sleep(60); }
   let pages = [];
   for (let i = 0; i < 50 && !pages.length; i++) { try { pages = (await (await fetch('http://127.0.0.1:' + port + '/json/list')).json()).filter((t) => t.type === 'page'); } catch (e) { /* retry */ } if (!pages.length) await sleep(100); }
   return { proc, dir, files, ws: pages[0].webSocketDebuggerUrl };
