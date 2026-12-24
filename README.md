@@ -16,10 +16,16 @@ You need Chrome or Edge on a computer, and paper. There is nothing to install an
 
 A campus stands on the hill. Under every course there is a shaft, and what you have not learned yet lives down there, in the dark.
 
-| | |
-|---|---|
-| ![Three stone doorways, with a problem behind each](docs/pictures/doors.webp) **Choose a way down.** The light in a doorway is how well you know what is behind it. | ![A Dynamics problem with two answers filled in, and three lamps to choose from](docs/pictures/bet.webp) **Your bet is your light.** Hunch, Sure or Certain. The honest bet earns the most. |
-| ![A wrong answer, with the line that broke and a new nemesis called The Flat Earther](docs/pictures/mask.webp) **Every mistake puts on a mask.** Find the line that broke and light it again. The mask is back in three hours, with new numbers. | ![A horned mask with violet eyes in a dark hall](docs/pictures/warden.webp) **The Warden waits at the bottom.** He is made of what you missed. Beat him, and you come up under the stars. |
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/pictures/doors.webp" alt="Three stone doorways, with a problem behind each"><br><b>Choose a way down.</b> The light in a doorway is how well you know what is behind it.</td>
+<td width="50%" valign="top"><img src="docs/pictures/bet.webp" alt="A Dynamics problem with two answers filled in, and three lamps to choose from"><br><b>Your bet is your light.</b> Hunch, Sure or Certain. The honest bet earns the most.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/pictures/mask.webp" alt="A wrong answer, with the line that broke and a new nemesis called The Flat Earther"><br><b>Every mistake puts on a mask.</b> Find the line that broke and light it again. The mask is back in three hours, with new numbers.</td>
+<td width="50%" valign="top"><img src="docs/pictures/warden.webp" alt="A horned mask with violet eyes in a dark hall"><br><b>The Warden waits at the bottom.</b> He is made of what you missed. Beat him, and you come up under the stars.</td>
+</tr>
+</table>
 
 ## What is in it
 
