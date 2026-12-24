@@ -37,12 +37,18 @@
 <p class="muted" style="max-width:760px">Every nemesis is drawn by <code>js/art.js</code> from the <b>kind</b> of error (silhouette, mask and colour) and its key (marks, proportions, mirroring). The rules live in <code>docs/ART.md</code>. Change the kit, reload this page, and check every creature at every size before shipping.</p>
 <h3 style="margin-top:18px">Size ladder</h3>
 <div class="ladder" id="ladder"></div>
+<h3 style="margin-top:18px">Fed, then hurt</h3>
+<p class="muted" style="max-width:760px;margin:0 0 8px">Each time you feed it: one shard more, a bigger mask, brighter eyes. Each wound takes a level and cracks the mask.</p>
+<div class="ladder" id="levels"></div>
 <h3 style="margin-top:18px">Try a new nemesis</h3>
-<div class="try"><input id="tryKey" value="math220:span_dim" aria-label="Nemesis key (course:id)"><span class="muted" style="font-size:13px;align-self:center">Type any <code>course:id</code>. Unknown ids are classified from their tell, so new packs stay on-model.</span></div>
+<div class="try"><input id="tryKey" value="emch212:smuggler" aria-label="Nemesis key (course:id)"><span class="muted" style="font-size:13px;align-self:center">Type any <code>course:id</code>. Unknown ids are classified from their tell, so new packs stay on-model.</span></div>
 <div class="ladder" id="tryOut" style="margin-top:8px"></div>
 <main id="out"></main>
 <script src="../js/util.js"></script>
 <script src="../js/engine.js"></script>
+<script src="../js/graph.js"></script>
+<script src="../js/forge.js"></script>
+<script src="../js/packs/emch212.js"></script>
 <script src="../js/packs/math220.js"></script>
 <script src="../js/art.js"></script>
 <script>
@@ -65,8 +71,9 @@
           list.map((x) => '<div class="cell"><div style="display:flex;gap:4px;align-items:end">' + states.map((s) => M.creature(x.key, size, { state: s })).join('') + '</div><b>' + M.esc(x.name) + '</b><small>' + M.esc(x.key) + ' · ' + M.esc(M.art.profile(x.key).g || '—') + '</small></div>').join('') + '</div></section>';
       });
       $('#out').innerHTML = h;
-      const sample = ['math220:span_dim', 'math220:col_rref', 'math220:det_scalar', 'math220:proj_norm', 'math220:eig_sign', 'math220:sing_eig'];
+      const sample = ['math220:cofactor_sign', 'math220:free_basic', 'emch212:chord', 'emch212:smuggler', 'math220:eig_sign', 'emch212:n_is_mg'];
       $('#ladder').innerHTML = [22, 36, 48, 84, 130, 170].map((z) => '<div style="display:grid;justify-items:center;gap:4px">' + sample.slice(0, z < 60 ? 6 : 2).map((k) => M.creature(k, z)).join('') + '<small class="muted">' + z + ' px</small></div>').join('');
+      $('#levels').innerHTML = ['emch212:n_is_mg', 'emch212:lost_minus', 'emch212:t_is_mg'].map((k) => [[0, 'full'], [1, 'full'], [2, 'full'], [3, 'full'], [2, 'wounded'], [0, 'dead']].map(([l, st2]) => '<div style="display:grid;justify-items:center">' + M.creature(k, 96, { state: st2, level: l }) + '<small class="muted">' + (st2 === 'full' ? 'level ' + l : st2 === 'dead' ? 'trophy' : 'wounded') + '</small></div>').join('')).join('');
       tryOut();
     }
     function tryOut() {
