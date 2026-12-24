@@ -172,19 +172,54 @@
     },
   };
 
+  // ---------- carving ----------
+  const ang = (n, a, b, f) => Array.from({ length: n }, (_, i) => f(((a + ((b - a) * i) / (n - 1)) * Math.PI) / 180, i)).join('');
+  // What js/stage.js presses out of a mask and cuts into it. rise: brows, nose, cheeks, chin. cut: the hollows of the eyes and the cheeks. line: thin
+  // grooves. A Noh mask has one face, and the shadows on it change with its tilt and the light until it seems to change its mind (Kawai and others, 2013).
+  // So these masks get the planes that throw such shadows, and your lantern does the acting.
+  const both = (s) => s + '<g transform="translate(100 0) scale(-1 1)">' + s + '</g>', st = (d, w, o) => '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' + (o ? ' opacity="' + o + '"' : '') + '/>', el = (x, y, rx, ry, r, o) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '"' + (r ? ' transform="rotate(' + r + ' ' + x + ' ' + y + ')"' : '') + ' fill="#fff"' + (o ? ' opacity="' + o + '"' : '') + '/>';
+  const face = (o) => ({
+    rise: both(st(o.brow, 3) + el(o.ck[0], o.ck[1], 4.6, 2.5, 24, 0.8)) + '<path d="M50 ' + o.nt + ' L' + (50 - o.nw) + ' ' + o.nb + ' Q50 ' + (o.nb + 2.6) + ' ' + (50 + o.nw) + ' ' + o.nb + 'Z" fill="#fff"/>' + st('M50 ' + o.nt + 'V' + (o.nb - 1), 1.8) + el(50, o.chin, 5.4, 2.2, 0, 0.7),
+    cut: both(el(50 - o.dx, o.ey + 0.3, o.sx, o.sy) + el(o.ck[0] + 1.4, o.ck[1] + 5, 3.4, 3, 30, 0.55)), line: both(o.line || '') });
+  const CARVE = {
+    slip: face({ ey: 58, dx: 7, sx: 6.6, sy: 4.5, brow: 'M34.8 54.6 Q40 49.4 47.6 55', nt: 54.5, nb: 65, nw: 2.9, ck: [39, 64.5], chin: 72, line: st('M36.5 50.4 Q41 46.6 46.4 49.6', 0.9) + st('M44.6 69.4 Q42 66.8 43.6 63.6', 0.9) }),
+    units: face({ ey: 53, dx: 5.6, sx: 5.4, sy: 4.1, brow: 'M37.4 48.6 Q42.6 46 48.4 51', nt: 49.5, nb: 62.5, nw: 2.4, ck: [40.6, 59.4], chin: 72, line: st('M45.6 41.6 L48 47.4', 0.9) + st('M45.8 66.4 Q43.4 63.4 44.8 60', 0.9) }),
+    omit: face({ ey: 46, dx: 7, sx: 4.8, sy: 6.4, brow: 'M35 41.6 Q40 35.6 47.6 39', nt: 44, nb: 56, nw: 2.7, ck: [39.4, 54], chin: 63.6, line: st('M41.4 53.4 Q39.8 58 42 62.6', 1) + st('M44.6 53.6 Q43.8 58 45.6 62.4', 0.8) }),
+    swap: face({ ey: 54.6, dx: 7.6, sx: 6, sy: 4.4, brow: 'M35.4 51 Q40.6 45.6 48 50.6', nt: 51, nb: 61.5, nw: 2.6, ck: [39.6, 60.6], chin: 69.4, line: st('M45 65.6 Q42.6 63.4 43.8 60', 0.9) }),
+    method: { rise: st('M50 29.5V41M50 51V71', 3.2) + '<rect x="34.8" y="40.6" width="30.4" height="10.8" rx="5.4" fill="none" stroke="#fff" stroke-width="2"/>' + both(el(37.4, 34, 1.2, 1.2) + el(37.4, 58, 1.2, 1.2) + el(43.6, 66, 1.2, 1.2)), cut: '<rect x="36.4" y="42.4" width="27.2" height="7.2" rx="3.6" fill="#fff"/>' + both(st('M54.6 56V65.6M58.4 55.4V63.4M62 55V60', 1.5)), line: both(st('M35.6 32 V55 Q35.6 62.6 42.4 66.2 L48.6 69', 0.8)) },
+    misread: { rise: '<circle cx="50" cy="38" r="9.4" fill="none" stroke="#fff" stroke-width="2.4"/>' + st('M50 21V27.6M50 48.6V56.6', 2.8), cut: el(50, 38, 7, 7) + both(el(41.4, 49.4, 2.6, 4.6, -26, 0.7)), line: Array.from({ length: 24 }, (_, i) => { const a = (i * Math.PI) / 12, c = Math.cos(a), s = Math.sin(a); return st('M' + f1(50 + 11.6 * c) + ' ' + f1(38 + 11.6 * s) + 'L' + f1(50 + 13.4 * c) + ' ' + f1(38 + 13.4 * s), 0.8); }).join('') + both(st('M38.8 27.6 Q36.6 37 40.6 47.6', 0.8)) },
+  };
+  // The one-eyed mask is a dial. Four engravings, so that two of them side by side are not twins.
+  const DIAL = [CARVE.misread.line,
+    ang(12, 0, 330, (a, i) => { const q = (r) => f1(50 + r * Math.cos(a)) + ' ' + f1(38 + r * Math.sin(a)); return st('M' + q(11.4) + 'L' + q(i % 3 ? 13 : 16.5), 1.3); }) + both(st('M41 25.6 Q45 22 49 22', 0.8)),
+    '<circle cx="50" cy="38" r="12.200" fill="none" stroke="#fff" stroke-width=".9"/>' + st('M50 25.6 A12.4 12.4 0 0 1 50 21M38.4 30 Q36.6 41 42 50.6M61.6 30 Q63.4 41 58 50.6', 1) + both(st('M43.4 52.4 L46 47.8M41 48 L43.6 45', 1)),
+    ang(9, 20, 340, (a) => el(f1(50 + 13 * Math.cos(a)), f1(38 + 13 * Math.sin(a)), 1.15, 1.15)) + both(st('M39.6 24.6 Q43.6 20.6 48 21.4', 0.9)) + st('M46 53.4H54', 0.9)];
+  // A Warden's brass, behind his mask. Six kinds, and they go round in another order than the six bodies, so no two Wardens of a course look alike.
+  // Drawn round (0, 0), the middle of the face.
+  const CROWN = [
+    () => '<circle r="29.500" fill="none" stroke="#fff" stroke-width="3"/>' + ang(19, -205, 25, (a, i) => st('M' + f1(32.5 * Math.cos(a)) + ' ' + f1(32.5 * Math.sin(a)) + 'L' + f1((i % 2 ? 36 : 40) * Math.cos(a)) + ' ' + f1((i % 2 ? 36 : 40) * Math.sin(a)), i % 2 ? 1.6 : 2.6)),
+    () => '<path d="M-33 -27 A40 40 0 1 0 33 -27 A33 33 0 1 1 -33 -27Z" fill="#fff"/>' + el(-33, -30, 2, 2) + el(33, -30, 2, 2),
+    () => both(st('M58 -16C68 -20 78 -27 80 -40', 3.4) + st('M68 -21L83 -23M75 -28L88 -33M63 -18L65 -34', 2.6)).replace(/translate\(100 0\)/g, 'translate(100 0)'),
+    () => ang(9, -170, -10, (a, i) => { const r = 41 - Math.abs(i - 4) * 1.7, c = Math.cos(a), s = Math.sin(a), w = 3; return '<path d="M' + f1(20 * c - w * s) + ' ' + f1(20 * s + w * c) + 'L' + f1(r * c) + ' ' + f1(r * s) + 'L' + f1(20 * c + w * s) + ' ' + f1(20 * s - w * c) + 'Z" fill="#fff"/>'; }),
+    () => [27.5, 33, 38.5].map((r, i) => { const a = ((200 - i * 9) * Math.PI) / 180, x = r * Math.cos(a), y = r * Math.sin(a); return st('M' + f1(x) + ' ' + f1(y) + 'A' + r + ' ' + r + ' 0 0 1 ' + f1(-x) + ' ' + f1(y), 2.8) + el(f1(x), f1(y), 2.3, 2.3) + el(f1(-x), f1(y), 2.3, 2.3); }).join(''),
+    () => ang(9, -186, 6, (a, i) => { const d = f1((a * 180) / Math.PI + 90), r = i % 2 ? 31 : 33; return '<g transform="rotate(' + d + ')"><path d="M0 ' + (-r - 8) + 'C4 ' + (-r - 3) + ' 4 ' + (-r + 4) + ' 0 ' + (-r + 9) + 'C-4 ' + (-r + 4) + ' -4 ' + (-r - 3) + ' 0 ' + (-r - 8) + 'Z" fill="#fff"/></g>'; }),
+  ];
+  function crown(key) { const [c, id] = String(key).split(':'), t = /^warden-(.+)$/.exec(id || ''); if (!t) return ''; const i = Math.max(0, Object.keys(wardens(c)).indexOf(t[1])), k = (i * 5 + Math.floor(i / 6) + (M.hashStr(c) % 6)) % 6; const s = CROWN[k](); return k === 2 ? '<g transform="translate(-50 0)">' + s + '</g>' : s; }
+
   // The same character in layers, for js/stage.js, which presses it into relief and lights it: the shadow, the shape of the mask,
   // the mask with its paint, the crack, and where the eyes are (in parts of the picture). Same key, same face as M.creature.
   function layers(key, lv) {
     const pf = profile(key), F = FAMILIES[pf.f] || FAMILIES.misread, h = M.hashStr(key), rng = M.makeRng(h ^ 0x2c1b3c6d), hue = F.h + (rng.next() - 0.5) * 22, v = { w: 0.9 + rng.next() * 0.16, k: rng.next(), dead: false, lv };
     const fm = (FORM[pf.f] || FORM.misread)(v); rng.next(); const cheeks = rng.pick(['none', 'none', 'lines', 'dots']), flip = (pf.f === 'omit' || pf.f === 'swap') && (h & 1), S = 1.32 * (1 + lv * 0.055);
     const tf = 'translate(50 ' + fm.my + ') scale(' + (flip ? -S : S) + ' ' + S + ') translate(' + -fm.mc[0] + ' ' + -fm.mc[1] + ')', paint = '#6b625c', W = (d) => '<path d="' + d + '" fill="#fff"/>';
-    const shards = [[9, 30, -14], [91, 26, 16], [50, -3, 4]].slice(0, lv).map(([x, y, r]) => '<path transform="translate(' + x + ' ' + y + ') rotate(' + r + ')" d="M-1 -7L4.5 -1L1 7L-4.5 1Z" fill="#fff"/>').join('');
-    let mk = fm.mask('#fff'); mk += mark(glyphOf(key), fm.mark[0], fm.mark[1], paint);
-    if (cheeks !== 'none') fm.cheeks.forEach(([x, y]) => { mk += '<circle cx="' + x + '" cy="' + (y + 1.5) + '" r="1.2" fill="' + paint + '"/>'; });
+    const cr = crown(key), shards = cr ? '' : [[9, 30, -14], [91, 26, 16], [50, -3, 4]].slice(0, lv).map(([x, y, r]) => '<path transform="translate(' + x + ' ' + y + ') rotate(' + r + ')" d="M-1 -7L4.5 -1L1 7L-4.5 1Z" fill="#fff"/>').join('');
+    let mk = fm.mask('#fff'); if (!cr) mk += mark(glyphOf(key), fm.mark[0], fm.mark[1], paint);
+    if (!cr && cheeks !== 'none') fm.cheeks.forEach(([x, y]) => { mk += '<circle cx="' + x + '" cy="' + (y + 1.5) + '" r="1.2" fill="' + paint + '"/>'; });
     fm.eyes.forEach((e) => { mk += '<ellipse cx="' + e[0] + '" cy="' + e[1] + '" rx="' + f1(e[2] * 1.12) + '" ry="' + f1(e[3] * 1.25) + '"' + (e[4] ? ' transform="rotate(' + e[4] + ' ' + e[0] + ' ' + e[1] + ')"' : '') + ' fill="#0b0a0c"/>'; });
     const plain = fm.mask('#fff').replace(/fill="#(?!fff")[0-9a-f]{6}"/g, 'fill="#fff"'), rgb = ((a) => { const L = F.l / 100, C = (1 - Math.abs(2 * L - 1)) * (F.s / 100), q = (n) => { const k = (n + a / 30) % 12; return L - (C / 2) * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [q(0), q(8), q(4)].map((x) => Math.pow(x, 2.2)); })((hue + 360) % 360);
+    const cv = pf.f === 'misread' || !CARVE[pf.f] ? Object.assign({}, CARVE.misread, { line: DIAL[(h >>> 5) & 3] }) : CARVE[pf.f], wide = (0.86 + ((h >>> 9) & 15) / 48).toFixed(3), brass = cr && '<g transform="translate(50 ' + fm.my + ')">' + cr + '</g>', edge = fm.mask('none').replace(/fill="(?:none|#[0-9a-f]{6})"/g, 'fill="none" stroke="#fff" stroke-width="1.5"'), black = (x) => x.replace(/#fff/g, '#000');
     const g = (x) => '<g transform="' + tf + '">' + x + '</g>', at = (x, y) => [((50 + (flip ? -S : S) * (x - fm.mc[0])) + 2) / 104, (fm.my + S * (y - fm.mc[1]) + 8) / 106];
-    return { body: (fm.nubs ? W(fm.nubs) : '') + W(fm.body), shape: shards + g(plain), mask: shards + g(mk), crack: g('<path d="' + fm.crack + '" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>'), hue: rgb, face: (fm.my + 8) / 106,
+    return { body: (cr ? W('M50 38C80 42 97 68 102 98L-2 98C3 68 20 42 50 38Z') : '') + (cr ? '' : '<g transform="translate(50 0) scale(' + wide + ' 1) translate(-50 0)">') + (fm.nubs ? W(fm.nubs) : '') + W(fm.body) + (cr ? '' : '</g>'), shape: (brass || shards) + g(plain), mask: (brass || shards) + g(mk), rise: g(cv.rise), cut: g(cv.cut), line: g(cv.line + (cr ? '' : mark(glyphOf(key), fm.mark[0], fm.mark[1], '#fff'))), gold: brass ? brass + g(black(plain)) + g(edge) : '', crack: g([[1, fm.crack, 1.9], [0.7, 'M' + (fm.mc[0] - 5) + ' ' + (fm.mc[1] + 4) + 'l-4 3l1.500 4l-5 2.500l1 4M' + (fm.mc[0] - 7.5) + ' ' + (fm.mc[1] + 11) + 'l-5 -1', 1.5], [0.42, 'M' + (fm.mc[0] + 6) + ' ' + (fm.mc[1] + 3) + 'l5 4l-2 4l4.500 5M' + (fm.mc[0] + 9) + ' ' + (fm.mc[1] + 11) + 'l-5 5l1 5M' + (fm.mc[0] - 3) + ' ' + (fm.mc[1] - 8) + 'l-5 -3l-1 -5', 1.4]].reverse().map(([v, d, w]) => { const c = Math.round(255 * v); return '<path d="' + d + '" fill="none" stroke="rgb(' + c + ',' + c + ',' + c + ')" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>'; }).join('')), /* three breaks, brightest first: js/stage.js shows as many as he took */ hue: rgb, face: (fm.my + 8) / 106,
       eyes: fm.eyes.map((e) => { const r = Math.min(e[2], e[3]) * 0.95 * S * (1 + lv * 0.1); return at(e[0], e[1]).concat([r / 104, r / 106]); }) };
   }
 

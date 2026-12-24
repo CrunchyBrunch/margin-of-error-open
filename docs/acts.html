@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<!-- Workbench for js/act.js: every sketch in five moments. Open it after every change to a scene. ?w=370&h=180&seed=3 -->
+<html lang="en"><head><meta charset="utf-8"><title>Sketches that run</title><link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/light.css"><style>body{width:max-content;max-width:none;background:#0b0c0f;color:#bdb6aa;padding:16px;overflow:auto}.r{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px}.r>b{width:110px;font:600 14px var(--f-display);flex:none}.r figure{flex:none;margin:0;background:#0d0e11;position:relative}.r canvas{display:block;width:100%;height:100%}h1{font-size:28px}</style></head>
+<body><h1>Sketches that run</h1><p>Before · on the way · your wrong number · your right number · lit</p><main id="m"></main>
+<script src="../js/util.js"></script><script src="../js/engine.js"></script><script src="../js/graph.js"></script><script src="../js/forge.js"></script><script src="../js/act.js"></script><script src="../js/packs/emch212.js"></script>
+<script>
+const M = window.MOE, q = new URLSearchParams(location.search), W = +q.get('w') || 370, H = +q.get('h') || 180, only = q.get('only'), seed = +q.get('seed') || 3, m = document.querySelector('#m');
+M.starter.units.forEach((u) => u.skills.forEach((s) => s.problems.forEach((p) => {
+  if (!p.act || (only && !(s.id + '/' + p.id).includes(only))) return; let it = null; for (let i = 0; i < 400 && !(it && it.surface === p.id); i++) it = M.makeItem('emch212.' + s.id, seed + i * 31);
+  const inp = (f) => it.steps.map((x, i) => ({ value: String(+(x.answer * f(i)).toPrecision(5)), unit: x.units && x.units.correct })), row = document.createElement('div'); row.className = 'r'; row.innerHTML = '<b>' + s.id + '/' + p.id + '</b>';
+  const res = (inputs) => M.gradeItem(it, inputs), show = (k, mode, inputs) => { const f = document.createElement('figure'), c = document.createElement('canvas'); f.style.cssText = 'width:' + W + 'px;height:' + H + 'px'; f.appendChild(c); row.appendChild(f); m.appendChild(row); const g = inputs ? res(inputs) : null; M.act.frame(c, { item: it, inputs: inputs || it.steps.map(() => ({})), results: g && g.results, outcome: g && { ok: g.ok } }, k, mode, null); };
+  const bad = inp((i) => (i % 2 ? 0.72 : 1.34)), good = inp(() => 1); show(0, 'still'); show(0.55, 'you', bad); show(1, 'you', bad); show(1, 'you', good); if (!q.get('four')) show(1, 'lit', bad);
+})));
+document.title = 'ready';
+</script></body></html>

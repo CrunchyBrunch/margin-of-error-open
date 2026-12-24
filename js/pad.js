@@ -136,6 +136,7 @@
   function click(sel) { const el = $$(sel).find(visible); if (el) { el.click(); return true; } return false; }
   function primary() {
     if (M.UI && M.UI.debrief && M.UI.debrief.playing && M.UI.debrief.skip) { M.UI.debrief.skip(); return; }
+    if (M.uiKit.land && M.uiKit.land()) return; // the sketch still runs: this press only brings the verdict
     const order = ['.spawn [data-act="closeov"]', '.modal [data-d="ok"]', '[data-act="submit"]', '[data-act="score"]', '[data-act="mscore"]', '#nextbtn', '[data-act="gnext"]', '[data-act="resume"]', '[data-act="coach-go"]', '.hero .actions .btn.primary'];
     // Never bet for the player: X on a bet chip confirms it; anywhere else it just points at the chips.
     const cur0 = M.UI && M.UI.screen === 'run' && M.UI.run && M.UI.run.cur;

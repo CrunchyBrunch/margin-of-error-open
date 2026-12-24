@@ -45,6 +45,8 @@ You say how much of the credit you expect. That is also how you hand the answer 
 
 The pay is a straight line in your credit, so the honest bet is always the best one. A bet never costs a lamp. The idea comes from [certainty-based marking](https://www.ucl.ac.uk/biosciences/lapt) at UCL.
 
+**Then your answer runs.** For about a second nothing says right or wrong. In Dynamics the chalk drawing moves: a number that comes out is a flag, and the world stops at it or it does not. A number that goes in, such as a launch speed, drives the world. Every other number is a notch on a brass scale, and a light stops at the truth. For a choice, the light walks from option to option. Any key ends the wait.
+
 A wrong unit on a right number costs a quarter of that step. A later step that follows correctly from your own wrong number still earns most of its credit.
 
 ## Nemeses

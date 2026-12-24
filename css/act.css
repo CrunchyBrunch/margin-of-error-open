@@ -1,0 +1,97 @@
+/* Margin of Error — the sketch that runs, and the brass rule (js/act.js).
+   Before the verdict nothing may tell: every row has the same shape and the same colours, right or wrong. Colour comes with the verdict. */
+
+/* ---------- the drawing on the slate ---------- */
+.act.on { position: relative; width: 100%; max-width: 640px; height: clamp(176px, 25vh, 262px); margin: 14px 0 6px; }
+.act.on canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.act.on > svg { display: none; }
+.act.low.on { height: clamp(128px, 17vh, 176px); }
+.act .again { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 4px; background: none; color: #a79f91; cursor: pointer; opacity: .75; transition: opacity .15s, color .15s; }
+.act .again:hover, .act .again:focus-visible { opacity: 1; color: var(--amber); }
+.gprompt .act, .act:not(.on):empty { display: none; }
+
+/* ---------- a number against the truth ---------- */
+.stepres.num { padding: 13px 0 11px; }
+.stepres.num .row { gap: 8px; align-items: baseline; }
+.stepres.num .you { font: 600 17px/1.3 var(--f-mono); color: var(--fg); overflow-wrap: anywhere; text-align: right; }
+.stepres.num .mark { display: inline-block; min-width: 18px; text-align: right; font: 700 17px/1 var(--f-display); } .stepres.num.good .mark { color: var(--ok); } .stepres.num.bad .mark { color: #ff6b82; }
+.rule { position: relative; height: 16px; margin: 7px 0 5px; }
+.rule::before { content: ''; position: absolute; inset: 6px 0 auto; height: 5px; border-radius: 1px; background: repeating-linear-gradient(90deg, #c9964a66 0 1px, transparent 1px 5%), linear-gradient(180deg, #5a4322, #2d2110); box-shadow: 0 1px 0 #ffffff12, inset 0 1px 2px #0009; }
+.rule i { position: absolute; display: block; }
+.r-run { top: 6px; height: 5px; border-radius: 1px; background: linear-gradient(90deg, #ffb54755, var(--amber) 70%, #fff0cf); box-shadow: 0 0 12px #ff9c2f8c; transform-origin: 0 50%; }
+.rule.r-back .r-run { transform-origin: 100% 50%; background: linear-gradient(270deg, #ffb54755, var(--amber) 70%, #fff0cf); }
+.r-run::after { content: ''; position: absolute; right: -4px; top: -2px; width: 9px; height: 9px; border-radius: 50%; background: #fff4dc; box-shadow: 0 0 14px 3px #ffae45c0; } .rule.r-back .r-run::after { right: auto; left: -4px; } .rule.r-over .r-run::after { display: none; }
+.rule.r-over .r-run { mask-image: linear-gradient(90deg, #000 86%, transparent); }
+.r-tol { top: 1px; height: 14px; min-width: 5px; border-radius: 2px; background: #ffffff1f; }
+.r-you { top: 0; width: 2px; height: 16px; margin-left: -1px; border-radius: 1px; background: #f4ecdd; box-shadow: 0 0 0 1px #0009; }
+.rule.r-in .r-you { background: #ffe2ab; box-shadow: 0 0 10px 1px #ffb547; } .rule.r-in .r-tol { background: #ffb54759; }
+.rule.r-out .r-you { background: #ff6b82; } .rule.r-out .r-tol { background: #ff4d6d47; }
+.rnote { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-height: 22px; font: 14.5px/1.5 var(--f-body); color: var(--fg-2); }
+.rnote .offby { color: var(--fg-2); } .stepres.bad .offby { color: #ffb3bf; } .rnote .rb { font-size: 13.5px; padding: 0; } .rnote .rb + .rb { margin-left: 9px; }
+.rnote .ans { margin-left: auto; font: 600 17px/1.3 var(--f-mono); color: #8ff0c9; white-space: nowrap; } .rnote .ans span { margin-right: 8px; font: 14px var(--f-body); opacity: .8; }
+
+/* The wait: the light runs along every rule at once. The words come when it stops. */
+.fb .stepres.num { animation: none; } .fb .stepres.num .rb { animation: none; }
+.fb:not(.still) .r-run { animation: r-run calc(var(--off, 0s) + var(--k, 0) * var(--step, .11s) + .01s) cubic-bezier(.3, .15, .25, 1) backwards; } @keyframes r-run { from { transform: scaleX(0); } }
+.fb:not(.still) .stepres.num :is(.mark, .rnote) { animation: r-word .28s ease-out calc(var(--off, 0s) + var(--k, 0) * var(--step, .11s)) backwards; } @keyframes r-word { from { opacity: 0; } }
+.fb:not(.still) .stepres.num .mark { animation-name: r-mark; animation-timing-function: cubic-bezier(.3, 1.6, .5, 1); } @keyframes r-mark { from { opacity: 0; transform: scale(2.1); } }
+.fb:not(.still) .r-you { animation: r-you .3s calc(var(--off, 0s) + var(--k, 0) * var(--step, .11s)) backwards; } @keyframes r-you { from { background: #f4ecdd; box-shadow: 0 0 0 1px #0009; } }
+.fb:not(.still) .r-tol { animation: r-tol .3s calc(var(--off, 0s) + var(--k, 0) * var(--step, .11s)) backwards; } @keyframes r-tol { from { background: #ffffff1f; } }
+.fb.still .rule i { animation: none; } body.nomotion .fb .rule i, body.nomotion .fb .stepres.num * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .fb .rule i, .fb .stepres.num * { animation: none !important; } }
+
+@media (max-width: 1080px) { .act.on { height: clamp(164px, 21.5vh, 210px); margin: 10px 0 4px; } }
+
+/* Until the light stops, nothing else on the page may know the result (hush() in js/ui.js). The old bar and the old Warden stay as they were. */
+.hushed .fb > :not(.steprows):not(.verdict), .hushed .fb .stepres:not(.num):not(.pick), .hushed .fb .stepres > .muted, .hushed .fb .stepres.pick > .rnote { display: none !important; }
+.hushed .fb .verdict, .hushed .fb .mark, .hushed .fb .rnote, .hushed .enc-q > :not(.prompt):not(.meta), .hushed .enc-s, .hushed .act .again { opacity: 0 !important; animation: none !important; }
+.hushed .fb .verdict { height: 92px; overflow: hidden; } .hushed .fb .rnote { height: 22px; overflow: hidden; flex-wrap: nowrap; } .hushed #enc { overflow: hidden; }
+.unhushed .fb > :not(.steprows):not(.verdict), .unhushed .enc-q > :not(.prompt):not(.meta), .unhushed .enc-s { animation: r-word .35s ease-out backwards; }
+
+
+/* ---------- the Warden's strength: shards of him, not a bar ---------- */
+.hp i, .bb-hp i, .bossbar.warden .bb-hp i { width: 15px; height: 22px; border-radius: 0; transform: none; clip-path: polygon(50% 0, 100% 42%, 50% 100%, 0 42%); background: linear-gradient(115deg, #ffd0d8 0 18%, #ff4d70 40%, #a3143a 78%); box-shadow: none; }
+.hp i.x, .bb-hp i.x, .bossbar.warden .bb-hp i.x { background: #ffffff1f; } .bb-hp i.half, .bossbar.warden .bb-hp i.half { background: linear-gradient(90deg, #ff4d70 50%, #ffffff1f 50%); }
+.bb-hp { gap: 6px; } .bcard .hp i { width: 9px; height: 14px; }
+.staged .lair-in .dr-t b.long { font-size: clamp(30px, 3.5vw, 46px); }
+
+/* ---------- the hall of masks ---------- */
+.bgrid.hall { grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 30px 26px; padding-top: 10px; }
+.bgrid.hall .bcard { padding: 0 6px 6px; }
+.bgrid.hall .bc-art { padding: 24px 8px 9px; margin: 0 8px 16px; border-radius: 48% 48% 2px 2px / 40% 40% 2px 2px; background: radial-gradient(74% 34% at 50% 100%, color-mix(in srgb, var(--fam, #ff3d68) 42%, transparent), transparent 78%), linear-gradient(180deg, #040405, #0b0a0c 55%, #15120f); box-shadow: inset 0 16px 36px #000, inset 0 0 0 1px #000, 0 0 0 8px #24211e, 0 -1px 0 8.500px #5c5346, 0 18px 30px 4px #000a; }
+.bgrid.hall .bc-art .creature { width: 158px; height: 158px; }
+.bgrid.hall .bcard .bc-name { font-size: 22px; }
+.bgrid.hall .bcard:hover .bc-art { background: radial-gradient(84% 46% at 50% 100%, color-mix(in srgb, var(--fam, #ff3d68) 60%, transparent), transparent 80%), linear-gradient(180deg, #050506, #0f0d0f 55%, #1b1612); }
+.bgrid.hall.one .bc-meta .chip.c { display: none; } /* one course on the page: its name says nothing */
+
+/* ---------- the map: a room you know nothing about is a dot; one you can see is a cut stone with its sign ---------- */
+.dmap .room circle { r: 15.5px; } .dmap .room.k-dim circle { r: 3.6px; fill: #465061; stroke: none; opacity: .75; } .dmap .room.k-warden circle { r: 21px; }
+.dmap .room:not(.k-dim):not(.done):not(.here):not(.k-warden) circle { fill: #15171c; stroke: #75839a; stroke-width: 1.5; } .dmap .room.k-den:not(.done) circle { fill: #26090f !important; stroke: #ff5a78 !important; } .dmap .room.k-vault:not(.done) circle, .dmap .room.k-trial:not(.done) circle { fill: #241806 !important; stroke: #d79a47 !important; } .dmap .room.k-echo:not(.done) circle { fill: #07151d !important; stroke: #74b8d8 !important; } .dmap .room.k-camp:not(.done) circle { fill: #211006 !important; stroke: #d98a4c !important; }
+.dmap .room.can:not(.done) circle { stroke: #ffe2ab !important; stroke-width: 2.4; } .dmap .room .ic { stroke-width: 1.9; }
+.dmap .way { opacity: .7; } .dmap .way.far { opacity: .22; }
+
+/* ---------- the hill at night: your lantern lights what stands near it ---------- */
+.campus { -webkit-mask-image: linear-gradient(#000 84%, transparent 99%), linear-gradient(90deg, transparent, #000 13% 95%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(#000 84%, transparent 99%), linear-gradient(90deg, transparent, #000 13% 95%, transparent); mask-composite: intersect; }
+.cp-f { fill: #0e1219; } .cp-b { fill: #07080b; } .cp-l { fill: #b8732c; transform: translate(1.5px, .3px); opacity: .62; } .cp-d { fill: none; stroke: #b8732c; stroke-width: .8; opacity: .28; }
+.ln-p { stroke: #0c0a08; } .ln-e { stroke: #ffbd63c0; stroke-width: 1.7; } .ln-r { stroke: #7a5523; }
+.ln-b { fill: #1c130a; stroke: #b98236; stroke-width: 1.8; } .ln-g { opacity: .58; }
+.hp i.broke { animation: broke .55s ease-out; } @keyframes broke { 0% { background: #fff; transform: scale(1.7); } 100% { transform: none; } }
+body.nomotion .hp i.broke { animation: none; } @media (prefers-reduced-motion: reduce) { .hp i.broke { animation: none; } }
+
+/* ---------- a choice: the light goes from one option to the next and stops on the right one ---------- */
+.stepres.pick { animation: none !important; } .stepres.pick .opts { margin: 4px 0; }
+.stepres.pick .opt { position: relative; display: flex; align-items: center; min-height: 48px; cursor: default; transition: background .09s, border-color .09s, box-shadow .09s, opacity .25s; }
+.stepres.pick .opt .tag { margin-left: auto; padding-left: 12px; font: italic 400 16px var(--f-serif); color: #ffe2ab; }
+.hushed .stepres.pick .opt { opacity: 1 !important; border-color: #ffffff1c; background: #ffffff08; } .hushed .stepres.pick .opt.mine { border-color: #d6ad68; }
+.stepres.pick .opt.walked { box-shadow: inset 3px 0 0 #ffd28a, 0 0 22px -4px #ffab3d80; } .hushed .stepres.pick .opt.walked { border-color: var(--amber); background: linear-gradient(90deg, #ffb5474d, #ffb54714 70%); }
+body:not(.hushed) .stepres.pick .opt.right { border-color: var(--amber); background: linear-gradient(90deg, #ffb54733, #ffb5470d 75%); opacity: 1; } body:not(.hushed) .stepres.pick .opt.wrong { border-color: #c2415a; } body:not(.hushed) .stepres.pick .opt.wrong .tag { color: #ffb3bf; }
+/* a line of your notes: the light runs along it to your word */
+.hushed .prompt p:has(> .gap) { color: transparent; background: linear-gradient(90deg, #fff0cf 0 44%, #a99f8d 56%) 100% 0 / 230% 100% no-repeat; -webkit-background-clip: text; background-clip: text; animation: r-line var(--wait, .7s) cubic-bezier(.3, .1, .4, 1) both; }
+@keyframes r-line { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* ---------- a line is dark: its versions have to be in view beside the verdict, so what is lit already takes one row ---------- */
+.relight:not(.done) .lines > li:not(.dark) { padding-top: 5px; padding-bottom: 5px; } .relight:not(.done) .lines > li:not(.dark) .ly { display: none; }
+.relight:not(.done) .lines > li:not(.dark):not(.wait) { grid-template-columns: 28px auto minmax(0, 1fr); align-items: baseline; } .relight:not(.done) .lines > li:not(.dark):not(.wait) .lw { margin: 0; text-align: right; }
+.relight:not(.done) .rlb { min-height: 42px; padding-top: 8px; padding-bottom: 8px; } .isfb .act.on { margin-bottom: 0; }
+@media (max-width: 1080px) { .bgrid.hall { grid-template-columns: repeat(auto-fill, minmax(166px, 1fr)); gap: 26px 20px; } .bgrid.hall .bc-art .creature { width: 138px; height: 138px; } .bgrid.hall .bcard .bc-name { font-size: 20px; } }
+.relight:not(.done) .lines > li:not(.dark)::before { grid-row: 1; } .isfb .enc-s { margin-top: -14px; } .isfb .enc-s .sol-h { margin-top: 0; }

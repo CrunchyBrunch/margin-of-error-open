@@ -11,6 +11,9 @@ Everything on screen and in the speakers has to be a sentence of that story. If 
 |---|---|---|
 | Lantern light | Your bet: a stub of candle, a hand lantern, a great lamp. Lighting one hands the answer in | on the ledge under every problem, and through the whole room |
 | The slate | The problem. Smooth and dark, because you read on it | every problem, lessons, study |
+| Chalk on the slate | The problem as a drawing. After your bet it moves | problems with a sketch |
+| A flag in the chalk | The number you said. The world stops at it, or does not | the same |
+| The brass rule | Your number is a notch, the light stops at the truth | every number you hand in |
 | The plinth under a door | What is behind it | doors |
 | Glowing veins, lit doorways, lit lamps on a level | What you know | home, doors, skills |
 | Dark rock, black doorways | What you have not tried | the same places |
@@ -36,6 +39,20 @@ already changed, so it can never cost an answer. Under three seconds, any key en
 one light tells the story of the screen; whatever stands in the room is lit by it and throws a shadow; the words win over the picture, so
 slate and plinth never take the full light (`tests/stage.js` measures it); nothing is drawn while you solve. A new kind of room is a new
 `K` in `CARVE` (each kind is its own small program, built beside the page) and a line in `describe()` in `js/scene.js`.
+
+**The sketch** (`js/act.js`). The physics is never wrong, only your number is. A number that comes out is a flag. A number that goes in drives the world, and the view follows it if it
+runs away. Chalk is pale and has no colour until the end; then amber is right and red is yours. It is drawn once when the problem comes up, and it is still while you solve. Few words: what is given, and one
+question mark for what is asked. Workbench: `docs/acts.html`.
+
+**One idea for every course.** Your answer is planted, and the light goes to the truth: along a brass rule to a number, from option to option to a choice, along a line of notes to a word, and through a
+drawing where a thing can move. A new kind of question gets its own sentence of this kind, or it gets the plain verdict. Never a second idea.
+
+**The wait.** Between the bet and the verdict everything that knows the result keeps its old face: lamps, points, the Warden's strength, the solution, the light, the music, and the size of the slate
+(`hush()` in `js/ui.js`). `tests/act.js` compares a right and a wrong answer in the middle of the wait, and they must look the same. Any key ends it.
+
+**Carving.** A mask is one face, and the light makes the expression. So a mask gets a brow, a nose, cheeks and hollow eyes (`CARVE` in `js/art.js`), and the lantern moves the shadows on it. Still no mouth.
+A Warden also wears brass behind his mask, one of six kinds (`CROWN`), and no two in a course look alike. Each hit opens one more break, and his own light leaks out. His strength is a row of shards.
+Workbench: `docs/masks.html`.
 
 **Bodies.** A Warden or a nemesis in a room is its own mask from this page, pressed into relief. So a new mask needs no second drawing. A Warden wears the family of the errors
 on his level (`wardens()` in `js/art.js`), and two in a row never share one. With one hit left he steps closer. He

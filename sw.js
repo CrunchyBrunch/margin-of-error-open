@@ -4,11 +4,11 @@
    must only ever touch its own caches: names carry a prefix plus this worker's scope. */
 const PREFIX = 'margin-of-error:';
 const SCOPE = new URL(self.registration ? self.registration.scope : self.location.href).pathname;
-const VERSION = 'open-2';
+const VERSION = 'open-3';
 const CACHE = PREFIX + SCOPE + ':' + VERSION;
 const SHELL = [
-  './', './index.html', './manifest.webmanifest', './css/style.css', './css/depths.css', './css/light.css', './css/stage.css', './css/book.css',
-  './js/util.js', './js/engine.js', './js/graph.js', './js/relight.js', './js/forge.js', './js/ingest.js', './js/notes.js', './js/shelf.js', './js/safe.js', './js/descent.js', './js/book.js', './js/courses.js', './js/lessons.js', './js/dive.js', './js/progress.js', './js/fx.js', './js/stage.js', './js/scene.js', './js/trip.js', './js/art.js', './js/audio.js', './js/ui.js', './js/pad.js', './js/app.js',
+  './', './index.html', './manifest.webmanifest', './css/style.css', './css/depths.css', './css/light.css', './css/stage.css', './css/book.css', './css/act.css',
+  './js/util.js', './js/engine.js', './js/graph.js', './js/relight.js', './js/act.js', './js/forge.js', './js/ingest.js', './js/notes.js', './js/shelf.js', './js/safe.js', './js/descent.js', './js/book.js', './js/courses.js', './js/lessons.js', './js/dive.js', './js/progress.js', './js/fx.js', './js/stage.js', './js/scene.js', './js/trip.js', './js/art.js', './js/audio.js', './js/ui.js', './js/pad.js', './js/app.js',
   './js/packs/emch212.js', './js/packs/math220.js',
   './vendor/pdfjs/pdf.js', './vendor/pdfjs/pdf.worker.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/icon.svg',

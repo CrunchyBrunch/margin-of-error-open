@@ -43,9 +43,10 @@
       float ground=GY+(n1(p.x*.011)-.5)*20.+(n1(p.x*.05)-.5)*7.+(n1(p.x*.31)-.5)*2.;
       vec3 c;
       if(home>.5 && p.y<ground){ // night over the ground
-        float t=clamp(p.y/GY,0.,1.); c=mix(vec3(.012,.018,.036),vec3(.052,.075,.118),t*t); c+=vec3(.16,.085,.03)*pow(t,7.)*.75; c+=DW*(vec3(.03,.045,.085)+vec3(.46,.17,.20)*pow(t,1.9)*.62+vec3(1.,.44,.14)*pow(t,5.)*.85); // the exam is dawn
+        float t=clamp(p.y/GY,0.,1.); c=mix(vec3(.012,.018,.036),vec3(.052,.075,.118),t*t); c+=vec3(.16,.085,.03)*pow(t,7.)*.75; { vec4 k1=texture2D(T,vec2(p.x/3400.+.13,p.y/1150.+.31)), k2=texture2D(T,vec2(p.x/1500.+.61,p.y/620.+.07)); float cl=smoothstep(.40,.95,k1.w*.75+k2.w*.38)*smoothstep(.04,.42,t); c+=cl*(vec3(.018,.025,.040)*(1.+DW*2.)+vec3(.15,.075,.024)*glow*exp(-d/330.)); } c+=DW*(vec3(.03,.045,.085)+vec3(.46,.17,.20)*pow(t,1.9)*.62+vec3(1.,.44,.14)*pow(t,5.)*.85); // the exam is dawn
         float r1=GY-34.-46.*n1(p.x*.0042+3.)-10.*n1(p.x*.021), r2=GY-10.-40.*n1(p.x*.0075+9.)-7.*n1(p.x*.04+2.);
         c=mix(c,vec3(.03,.043,.066)*(1.+DW*1.6)+vec3(.05,.027,.01)*glow*exp(-d/420.),smoothstep(-1.,1.,p.y-r1)); c=mix(c,vec3(.016,.024,.038)+vec3(.09,.047,.015)*glow*exp(-d/300.),smoothstep(-1.,1.,p.y-r2));
+        float mist=exp(-pow((p.y-(GY-30.+10.*n1(p.x*.004+1.)))/30.,2.))*(.45+.9*n1(p.x*.0068+2.)); c+=mist*(vec3(.021,.028,.042)*(1.+DW)+vec3(.30,.145,.045)*glow*exp(-d/290.)); // mist on the hill, with your light in it
         c+=warm*glow*(.5*exp(-d/46.)+.17*exp(-d/170.)+.035*exp(-d/480.)); c+=hot*glow*.12*exp(-abs(ground-p.y)/3.)*exp(-d/210.);
       } else {
         float bend=p.y; vec2 q=vec2(p.x,p.y+D); float lit=V, tone=1., seam=0., deep=clamp(D/2600.,0.,1.);

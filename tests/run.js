@@ -4,7 +4,7 @@
 'use strict';
 const { spawnSync } = require('child_process'), path = require('path');
 const RULES = [['verify.js'], ['forge.js'], ['trace.js'], ['lessons.js'], ['descent.js'], ['ingest.js'], ['notes.js']];
-const PAGES = [['play.js'], ['play.js', '--web', '--course=math220'], ['stage.js'], ['trip.js'], ['look.js'], ['files.js'], ['journal.js'], ['e2e.js']];
+const PAGES = [['play.js'], ['play.js', '--web', '--course=math220'], ['act.js'], ['stage.js'], ['trip.js'], ['look.js'], ['files.js'], ['journal.js'], ['e2e.js']];
 let bad = 0;
 for (const [f, ...a] of RULES.concat(process.argv.includes('--browser') ? PAGES : [])) {
   const t = Date.now(), r = spawnSync(process.execPath, [path.join(__dirname, f), ...a], { encoding: 'utf8', maxBuffer: 64e6 }), out = (r.stdout || '') + (r.stderr || '');

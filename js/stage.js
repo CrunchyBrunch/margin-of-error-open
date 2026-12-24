@@ -178,10 +178,11 @@
       float vn=b.z*(1.-step(.5,mat)), on=clamp(KN*1.3+ring*2.+wake*.8,0.,2.2); col+=on*(mix(warm,hot,.45)*smoothstep(.82,1.,vn+.04)*1.5+warm*pow(vn,4.)*.4);
       // who stands here
       if(FQ.w>.01){ vec2 q=C.xy+(p0-C.xy)*(C.z-FP.w)/C.z, u=fig(q); if(inn(u)>.5&&FP.w>z){ vec4 f=texture2D(F,u), f2=texture2D(F2,u); float mk=f2.y; vec3 fn=vec3(f.xy*2.-1.,0.); fn.xy=mat2(cos(FQ.x),sin(FQ.x),-sin(FQ.x),cos(FQ.x))*fn.xy; fn.z=sqrt(max(.02,1.-dot(fn.xy,fn.xy)));
-          float ds=n1(u.x*37.+n1(u.y*31.)*7.)*.6+hash(floor(u*190.))*.4, robe=f.z*(1.-mk)*smoothstep(ds-.06,ds+.10,FQ.y*1.2-.04); vec3 Q=vec3(q,FP.w+f2.z*70.), tf=Lp-Q; float df=length(tf); vec3 lf=tf/df; float fa=glow/(1.+pow(df/(L.z*1.15),2.)*2.6), w2=max(dot(fn,lf),0.), rim=pow(1.-fn.z,2.2);
-          vec3 fam=FH.xyz; vec3 rc=vec3(.012,.010,.016)*(1.+fn.y*-.5)+vec3(.085,.062,.055)*mix(warm,hot,.4)*fa*w2*2.+fam*rim*(.20+.34*FH.w)+warm*rim*fa*max(0.,dot(fn,lf)+.3)*.55; float wr=exp(-pow((length(vec3(W.xy,60.)-Q)-W.z)/(60.+W.z*.11),2.))*W.w; rc+=hot*wr*(.25*w2+rim);
+          float ds=n1(u.x*37.+n1(u.y*31.)*7.)*.6+hash(floor(u*190.))*.4, robe=f.z*(1.-mk)*smoothstep(ds-.06,ds+.10,FQ.y*1.2-.04)*(1.-smoothstep(.80,.975,u.y)); vec3 Q=vec3(q,FP.w+f2.z*70.), tf=Lp-Q; float df=length(tf); vec3 lf=tf/df; float fa=glow/(1.+pow(df/(L.z*1.15),2.)*2.6), w2=max(dot(fn,lf),0.), rim=pow(1.-fn.z,2.2);
+          vec3 fam=FH.xyz; vec3 rc=vec3(.012,.010,.016)*(1.+fn.y*-.5)+vec3(.15,.105,.085)*mix(warm,hot,.4)*fa*w2*2.2+cool*.045*(.3+.7*fn.z)+fam*rim*(.07+.34*FH.w)+warm*rim*fa*max(0.,dot(fn,lf)+.3)*.55; float wr=exp(-pow((length(vec3(W.xy,60.)-Q)-W.z)/(60.+W.z*.11),2.))*W.w; rc+=hot*wr*(.25*w2+rim);
           float hb=.5+.5*max(dot(fn,normalize(lf+vec3(0.,0.,1.))),0.); vec3 mc=vec3(.92,.86,.77)*f.w; mc=mc*(cool*1.25*(.5+.5*fn.z)+fam*FH.w*.10+mix(warm,hot,.72)*fa*(w2*1.75+.05)+hot*wr*1.3)+hot*pow(hb,30.)*fa*.35*f.w; mc*=.55+.45*smoothstep(.0,.5,fn.z);
-          float ck=f2.x*FQ.z; mc=mix(mc,fam*(.03+FH.w*.5),smoothstep(.25,.7,ck));
+          vec3 au=vec3(1.,.60,.23)*(.35+.65*f.w); float hq=max(dot(fn,normalize(lf+vec3(0.,0.,1.))),0.); mc=mix(mc,au*(cool*1.7*(.25+.75*fn.z)+mix(warm,hot,.55)*fa*(w2*1.35+.07))+hot*fa*(pow(hq,10.)*.42+pow(hq,70.)*1.7)+au*hot*wr*1.5+fam*FH.w*.04,f2.w); // tarnished brass: it glints where the lantern finds it
+          float ct=1.-FQ.z*.74, ck=smoothstep(ct-.10,ct+.05,f2.x)*step(.01,FQ.z); mc=mix(mc,fam*(.16+FH.w*.75),ck); // the breaks open one after the other, and his own light leaks out
           vec3 fc=mix(rc,mc,mk); float cov=max(robe,mk*f.z)*FQ.w; cov*=mix(1.,smoothstep(-40.,10.,FL+24.-q.y),.0);
           col=mix(col,fc,cov);
           for(int i=0;i<2;i++){ vec4 e=EY[i]; if(e.z<=0.) continue; vec2 v=(u-e.xy-GZ.xy*e.zw*.42); v.x*=.981; float ry=e.w*max(.04,GZ.z), r=length(v/vec2(e.z,ry)), dim=(i==1&&FQ.z>.5)?.45:1., op=smoothstep(0.,.25,GZ.z)*FQ.w*dim; col+=mk*op*fam*smoothstep(1.05,.55,r)*1.9+mk*op*vec3(1.)*smoothstep(.5,.12,r)*1.8; } }
@@ -266,19 +267,23 @@
     f = { id, ready: false, eyes: [], hue: [1, 0.8, 0.3], wait: done ? [done] : [] }; figs.set(id, f);
     if (figs.size > 8) { const k = figs.keys().next().value, o = figs.get(k); if (o.tex && gl) o.tex.forEach((t) => gl.deleteTexture(t)); o.tex = null; figs.delete(k); } // still on screen? then ST.draw puts it back on the card
     const over = () => { const l = f.wait; f.wait = []; l.forEach((d) => d(f)); };
-    const L = M.art.layers(key, level || 0), img = new Image(), P = [L.body, L.shape, L.mask, L.crack];
+    const L = M.art.layers(key, level || 0), img = new Image(), P = [L.body, L.shape, L.mask, L.crack, L.rise, L.cut, L.line, L.gold], K = P.length;
     f.eyes = L.eyes; f.hue = L.hue; f.face = L.face;
     img.onload = () => {
-      const cv = document.createElement('canvas'); cv.width = FW * 4; cv.height = FH; const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, FW * 4, FH); let d; try { d = x.getImageData(0, 0, FW * 4, FH).data; } catch (e) { over(); return; }
-      const N = FW * FH, pan = (k) => { const o = new Float32Array(N); for (let y = 0; y < FH; y++) for (let q = 0; q < FW; q++) { const i = (y * FW * 4 + k * FW + q) * 4; o[y * FW + q] = (d[i] * d[i + 3]) / 65025; } return o; };
-      const body = pan(0), shape = pan(1), mask = pan(2), crack = pan(3), b1 = blur(body, FW, FH, 5), b2 = blur(body, FW, FH, 15), b3 = blur(body, FW, FH, 34), m1 = blur(shape, FW, FH, 2), m2 = blur(shape, FW, FH, 9), m3 = blur(shape, FW, FH, 24), H = new Float32Array(N);
-      for (let y = 0; y < FH; y++) for (let q = 0; q < FW; q++) { const i = y * FW + q, u = (q / FW - 0.5) * 2, v = y / FH, fold = Math.sin(u * 15 / (0.42 + v * 0.75) + Math.sin(v * 7) * 0.8) * 0.5 + Math.sin(u * 31 / (0.5 + v * 0.7) + 2 + v * 5) * 0.25; H[i] = 60 * (b1[i] * 0.16 + b2[i] * 0.34 + b3[i] * 0.5) + fold * 3.4 * Math.max(0, v - 0.28) * b1[i] * (1 - m2[i]) + 13 * m1[i] + 15 * m2[i] + 16 * m3[i] - 3.2 * (m1[i] > 0.5 ? 0 : 0); }
-      const px = new Uint8Array(N * 4), p2 = new Uint8Array(N * 4);
-      for (let y = 0; y < FH; y++) for (let q = 0; q < FW; q++) { const i = y * FW + q, gx = H[y * FW + Math.max(0, q - 1)] - H[y * FW + Math.min(FW - 1, q + 1)], gy = H[Math.max(0, y - 1) * FW + q] - H[Math.min(FH - 1, y + 1) * FW + q], l = Math.hypot(gx, gy, 1.5); px[i * 4] = (gx / l) * 127 + 128; px[i * 4 + 1] = (gy / l) * 127 + 128; px[i * 4 + 2] = Math.max(body[i], shape[i]) * 255; px[i * 4 + 3] = mask[i] * 255; p2[i * 4] = crack[i] * 255; p2[i * 4 + 1] = shape[i] * 255; p2[i * 4 + 2] = Math.min(255, H[i] * 2.4); }
-      f.px = [px, p2]; f.ready = true; over();
+      const cv = document.createElement('canvas'); cv.width = FW * K; cv.height = FH; const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, FW * K, FH); let d; try { d = x.getImageData(0, 0, FW * K, FH).data; } catch (e) { over(); return; }
+      const N = FW * FH, pan = (k) => { const o = new Float32Array(N); for (let y = 0; y < FH; y++) for (let q = 0; q < FW; q++) { const i = (y * FW * K + k * FW + q) * 4; o[y * FW + q] = (d[i] * d[i + 3]) / 65025; } return o; };
+      // A fifth of a second of work in all. In small pieces, so that no frame has to wait for more than one of them.
+      let body, shape, mask, crack, gold, rise, cut, line, r1, r2, c1, l1, g1, b1, b2, b3, m1, m2, m3, wide, spots; const H = new Float32Array(N), px = new Uint8Array(N * 4), p2 = new Uint8Array(N * 4), B = (a, r) => blur(a, FW, FH, r), rows = (a, b, f) => { for (let y = Math.round(FH * a); y < Math.round(FH * b); y++) for (let q = 0; q < FW; q++) f(y * FW + q, q, y); };
+      const press = (i, q, y) => { const u = (q / FW - 0.5) * 2, v = y / FH, fold = Math.sin(u * 15 / (0.42 + v * 0.75) + Math.sin(v * 7) * 0.8) * 0.5 + Math.sin(u * 31 / (0.5 + v * 0.7) + 2 + v * 5) * 0.25; H[i] = 60 * (b1[i] * 0.16 + b2[i] * 0.34 + b3[i] * 0.5) + fold * 3.4 * Math.max(0, v - 0.28) * b1[i] * (1 - m2[i]) + 13 * m1[i] + 15 * m2[i] + 16 * m3[i] + 11 * r1[i] + 13 * r2[i] - 19 * c1[i] - 5.5 * l1[i] + 6 * g1[i]; };
+      // Old bone: dark where nothing ever rubbed it, pale on the edges that stand out, and never quite even.
+      const age = (i) => { if (!mask[i]) return; const e = H[i] - wide[i]; mask[i] *= Math.max(0.2, Math.min(1.12, 0.84 + (e < 0 ? e * 0.060 : e * 0.035) + (spots[i] - 0.5) * 3.2)) * (1 - 0.35 * Math.min(1, l1[i] * 1.6)); };
+      const write = (i, q, y) => { const gx = H[y * FW + Math.max(0, q - 1)] - H[y * FW + Math.min(FW - 1, q + 1)], gy = H[Math.max(0, y - 1) * FW + q] - H[Math.min(FH - 1, y + 1) * FW + q], l = Math.hypot(gx, gy, 1.5); px[i * 4] = (gx / l) * 127 + 128; px[i * 4 + 1] = (gy / l) * 127 + 128; px[i * 4 + 2] = Math.max(body[i], shape[i]) * 255; px[i * 4 + 3] = Math.min(255, mask[i] * 230); p2[i * 4 + 3] = gold[i] * 255; p2[i * 4] = crack[i] * 255; p2[i * 4 + 1] = shape[i] * 255; p2[i * 4 + 2] = Math.min(255, H[i] * 2.4); };
+      const work = [() => { body = pan(0); shape = pan(1); mask = pan(2); crack = pan(3); }, () => { rise = pan(4); cut = pan(5); line = pan(6); gold = pan(7); d = null; }, () => { b1 = B(body, 5); b2 = B(body, 15); }, () => { b3 = B(body, 34); m1 = B(shape, 2); }, () => { m2 = B(shape, 9); m3 = B(shape, 24); }, () => { r1 = B(rise, 3); r2 = B(rise, 9); }, () => { c1 = B(cut, 6); l1 = B(line, 1); g1 = B(gold, 2); }, () => rows(0, 0.5, press), () => rows(0.5, 1, press),
+        () => { const rn = M.makeRng(M.hashStr(id)); wide = B(H, 9); spots = B(Float32Array.from({ length: N }, () => rn.next()), 5); rows(0, 1, age); }, () => rows(0, 0.5, write), () => { rows(0.5, 1, write); f.px = [px, p2]; f.ready = true; over(); }];
+      const next = () => { const wait = M.trip && M.trip.busy(); if (!wait) work.shift()(); if (work.length) setTimeout(next, wait ? 90 : 0); }; next(); // not in the middle of a fall
     };
     img.onerror = over;
-    img.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + FW * 4 + '" height="' + FH + '" viewBox="0 0 ' + 104 * 4 + ' 106">' + P.map((s, i) => '<svg x="' + i * 104 + '" y="0" width="104" height="106" viewBox="-2 -8 104 106">' + s + '</svg>').join('') + '</svg>');
+    img.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + FW * K + '" height="' + FH + '" viewBox="0 0 ' + 104 * K + ' 106">' + P.map((s, i) => '<svg x="' + i * 104 + '" y="0" width="104" height="106" viewBox="-2 -8 104 106">' + s + '</svg>').join('') + '</svg>');
     return f;
   };
   // A small picture of a figure for the page: the relief under one warm light, without the graphics card. state: full, wounded or dead.
@@ -287,17 +292,19 @@
     const id = key + ':' + level + ':' + (state === 'dead' ? 'd' : 'f'), have = pics.get(id); if (have) { if (typeof have === 'string') done(have); else have.push(done); return; }
     pics.set(id, [done]); wants.push([id, key, level, state === 'dead']); if (wants.length === 1) setTimeout(paint, 30);
   };
+  const pow = (n) => Float32Array.from({ length: 256 }, (_, i) => Math.pow(i / 255, n)), SHINE = [pow(18), pow(12), pow(60), Uint8Array.from({ length: 1024 }, (_, i) => Math.round(255 * Math.pow(1 - Math.exp((-i / 256) * 1.5), 1 / 1.25)))];
   function paint() { // one at a time, so that a wall of masks never blocks the page
     if (!wants.length) return; if (M.trip && M.trip.busy()) { setTimeout(paint, 1200); return; } /* it takes a tenth of a second: not in the middle of a fall */ const [id, key, level, dead] = wants[0], go = (f) => {
       if (!f.px) { pics.delete(id); wants.shift(); if (wants.length) setTimeout(paint, 12); return; } // no picture: the drawing stays
-      const cv = document.createElement('canvas'); cv.width = FW; cv.height = FH; const x = cv.getContext('2d'), im = x.createImageData(FW, FH), o = im.data, a = f.px[0], b = f.px[1], h = f.hue.map((v) => Math.pow(v, 0.6)), l = [-0.42, -0.58, 0.70], l2 = [0.62, 0.30, 0.45], tone = (v) => 255 * Math.pow(1 - Math.exp(-v * 1.5), 1 / 1.25);
-      for (let i = 0; i < FW * FH * 4; i += 4) {
-        const al = a[i + 2] / 255; if (!al) continue; const nx = a[i] / 127.5 - 1, ny = a[i + 1] / 127.5 - 1, nz = Math.sqrt(Math.max(0.02, 1 - nx * nx - ny * ny)), mk = b[i + 1] / 255, alb = a[i + 3] / 255;
-        const k = Math.max(0, nx * l[0] + ny * l[1] + nz * l[2]), c = Math.max(0, nx * l2[0] + ny * l2[1] + nz * l2[2]), rim = Math.pow(1 - nz, 2), sp = Math.pow(k, 18) * 0.35;
-        const R = [0, 1, 2].map((q) => { const robe = [0.016, 0.013, 0.022][q] + [0.10, 0.065, 0.045][q] * k * 0.55 + h[q] * rim * (dead ? 0.05 : 0.62), w = dead ? [0.34, 0.35, 0.37][q] : [1, 0.86, 0.64][q], m = alb * (w * (0.10 + 0.95 * k) + [0.10, 0.14, 0.24][q] * c * 0.55) + sp * (dead ? 0.1 : 1) * alb; return robe * (1 - mk) + m * mk; });
-        o[i] = tone(R[0]); o[i + 1] = tone(R[1]); o[i + 2] = tone(R[2]); o[i + 3] = 255 * al * (dead ? 0.34 + 0.6 * mk : 1);
-      }
-      x.putImageData(im, 0, 0); const url = cv.toDataURL('image/webp', 0.92), l3 = pics.get(id); pics.set(id, url); l3.forEach((d) => d(url)); wants.shift(); if (wants.length) setTimeout(paint, 12);
+      const cv = document.createElement('canvas'); cv.width = FW; cv.height = FH; const x = cv.getContext('2d', { willReadFrequently: true }) /* in main memory: reading it back from a busy graphics card stopped the page for half a second */, im = x.createImageData(FW, FH), o = im.data, a = f.px[0], b = f.px[1], h = f.hue.map((v) => Math.pow(v, 0.6) * (dead ? 0.05 : 0.34)), wm = dead ? [0.34, 0.35, 0.37] : [1, 0.86, 0.64], [P18, P12, P60, TONE] = SHINE, gs = dead ? 0.15 : 1, gb = dead ? 0.4 : 1, ss = dead ? 0.035 : 0.35;
+      const part = (from, to) => { for (let i = from; i < to; i += 4) { // plain numbers and tables: this runs 176,000 times for each mask
+        const al = a[i + 2] / 255; if (!al) continue; const nx = a[i] / 127.5 - 1, ny = a[i + 1] / 127.5 - 1, nz = Math.sqrt(Math.max(0.02, 1 - nx * nx - ny * ny)), mk = b[i + 1] / 255, alb = a[i + 3] / 255, au = b[i + 3] / 255;
+        const k = Math.max(0, nx * -0.42 + ny * -0.58 + nz * 0.70), c = Math.max(0, nx * 0.62 + ny * 0.30 + nz * 0.45), rim = (1 - nz) * (1 - nz), t = Math.min(255, (k * 255) | 0), sp = P18[t] * ss * alb, w = 0.10 + 0.95 * k, cl = c * 0.55, g1 = gb * (0.06 + 0.5 * k + 0.10 * c), g2 = (P12[t] * 0.4 + P60[t] * 0.9) * gs, kr = k * 0.55, r1 = 1 - mk, u1 = 1 - au;
+        const R = (0.016 + 0.10 * kr + h[0] * rim) * r1 + ((alb * (wm[0] * w + 0.10 * cl) + sp) * u1 + au * (g1 + g2)) * mk, G2 = (0.013 + 0.065 * kr + h[1] * rim) * r1 + ((alb * (wm[1] * w + 0.14 * cl) + sp) * u1 + au * (0.60 * g1 + 0.80 * g2)) * mk, B2 = (0.022 + 0.045 * kr + h[2] * rim) * r1 + ((alb * (wm[2] * w + 0.24 * cl) + sp) * u1 + au * (0.23 * g1 + 0.46 * g2)) * mk;
+        o[i] = TONE[Math.min(1023, (R * 256) | 0)]; o[i + 1] = TONE[Math.min(1023, (G2 * 256) | 0)]; o[i + 2] = TONE[Math.min(1023, (B2 * 256) | 0)]; o[i + 3] = 255 * al * (dead ? 0.34 + 0.6 * mk : 1);
+      } };
+      part(0, FW * (FH / 2) * 4); setTimeout(() => { part(FW * (FH / 2) * 4, FW * FH * 4);
+      x.putImageData(im, 0, 0); const url = cv.toDataURL('image/webp', 0.92), l3 = pics.get(id); pics.set(id, url); l3.forEach((d) => d(url)); wants.shift(); if (wants.length) setTimeout(paint, 12); }, 0);
     };
     const f = ST.figure(key, level, go); if (f.ready) go(f);
   }

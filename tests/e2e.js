@@ -191,7 +191,7 @@ async function suite(clock) {
       const cur = M.UI.run.cur; cur.item = it; cur.inputs = it.steps.map(() => ({})); cur.plan = true; M.render(); await wait(40);
       const before = document.querySelector('#main').innerText, leak = before.includes(it.triage.a), plan = !!document.querySelector('.plan') && before.includes(it.triage.q);
       T.fill(); const h = document.querySelector('[data-step="2"][data-f="value"]'); h.value = String(+(it.steps[2].answer * 1.07).toPrecision(4)); h.dispatchEvent(new Event('input', { bubbles: true }));
-      document.querySelector('.betbtn[data-c="2"]').click(); await wait(150); { const b = document.querySelector('[data-act="relight-show"]'); if (b) { b.click(); await wait(60); } }
+      document.querySelector('.betbtn[data-c="2"]').click(); await wait(150); await T.land(); { const b = document.querySelector('[data-act="relight-show"]'); if (b) { b.click(); await wait(60); } }
       const r = M.UI.run.hist[M.UI.run.hist.length - 1], after = document.querySelector('#main').innerText;
       return { leak, plan, credit: r.credit, delta: r.delta, verdict: document.querySelector('.fb .verdict h2').innerText, explains: /67% of the credit pays \\+7/.test(document.querySelector('.fb').innerText), shownAfter: after.includes(it.triage.a), planBtns: !!document.querySelector('[data-act="triage-mark"]'), bet: M.state().bets[M.state().bets.length - 1].ok };`);
     check('plan: the principle is hidden until the answer is in', !pcr.leak && pcr.plan, pcr);
@@ -235,11 +235,12 @@ async function suite(clock) {
       document.querySelector('.unit[data-step="0"][data-u="' + it.steps[0].units.correct + '"]').focus(); P._press('A'); await wait(20); const unit = M.UI.run.cur.inputs[0].unit === it.steps[0].units.correct;
       P._press('X'); await wait(200);
       const phase = M.UI.run.cur.phase, ok = M.UI.run.hist.length && M.UI.run.hist[M.UI.run.hist.length - 1].ok;
+      P._press('X'); await wait(60); const landed = M.UI.run.index === 0 && !document.body.classList.contains('hushed') && +getComputedStyle(document.querySelector('.fb .verdict')).opacity === 1; // the first press only brings the verdict
       P._press('X'); await wait(200);
-      return { unit, noAutoBet, chips, opened, typed, want: String(it.steps[0].answer), closed, phase, ok, next: M.UI.run.index, pad: document.body.classList.contains('pad'), hint: !!document.querySelector('#padhint') };`);
+      return { landed, unit, noAutoBet, chips, opened, typed, want: String(it.steps[0].answer), closed, phase, ok, next: M.UI.run.index, pad: document.body.classList.contains('pad'), hint: !!document.querySelector('#padhint') };`);
     check('controller: X never places a bet for you; RB raises it', pad.noAutoBet && pad.chips === 2, pad);
     check('controller: A opens the keypad, keys type, X closes it', pad.opened && pad.typed === pad.want && pad.closed, pad);
-    check('controller: A picks a unit, X submits, X again moves on', pad.unit && pad.phase === 'fb' && pad.ok && pad.next === 1 && pad.pad && pad.hint, pad);
+    check('controller: A picks a unit, X submits, X brings the verdict at once, X again moves on', pad.landed && pad.unit && pad.phase === 'fb' && pad.ok && pad.next === 1 && pad.pad && pad.hint, pad);
 
     // ---- Answer first, then the bet hands it in ----
     const lk = await c.evalJs(`
@@ -293,7 +294,7 @@ async function suite(clock) {
       if (!armed) return { armed };
       document.querySelector('.betbtn[data-c="1"]').click(); await wait(30);
       T.fill('n_is_mg'); await wait(30); document.querySelector('[data-act="submit"]').click(); await wait(150);
-      const range = document.querySelector('.toast'); if (M.UI.run.cur.phase === 'answer') { document.querySelector('[data-act="submit"]').click(); await wait(150); }
+      const range = document.querySelector('.toast'); if (M.UI.run.cur.phase === 'answer') { document.querySelector('[data-act="submit"]').click(); await wait(150); } await T.land();
       const o = M.UI.run.cur.outcome, n = M.state().nemeses[key];
       return { armed, stolen: !!o.stolen, bounty: o.bounty, hp: n.hp, chip: /stolen/i.test(document.querySelector('.fb').innerText) };`);
     check('ambush: falling for its exact error lets it steal 25 Insight and heal', !st2.armed || (st2.stolen && st2.bounty === -25 && st2.hp === 2 && st2.chip), st2);
