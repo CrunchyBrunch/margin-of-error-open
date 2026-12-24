@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<!-- Workbench for the carved masks (js/art.js layers(), js/stage.js figure()): every Warden of a course, and a nemesis of each family, large. ?c=emch212 -->
+<html lang="en"><head><meta charset="utf-8"><title>Masks</title><style>body{margin:0;background:#0b0c0f;color:#bdb6aa;font:14px system-ui;padding:12px;width:1500px}main{display:flex;flex-wrap:wrap;gap:8px}figure{margin:0;width:240px;text-align:center}img{width:240px;display:block}</style></head><body><main id="m"></main>
+<script src="../js/util.js"></script><script src="../js/engine.js"></script><script src="../js/graph.js"></script><script src="../js/forge.js"></script><script src="../js/act.js"></script><script src="../js/fx.js"></script><script src="../js/stage.js"></script><script src="../js/art.js"></script>
+<script src="../js/packs/math220.js"></script><script src="../js/packs/emch212.js"></script>
+<script>
+const M = window.MOE, c = new URLSearchParams(location.search).get('c') || 'emch212', m = document.querySelector('#m'), by = {}, w = M.art.wardens(c); M.state = M.state || (() => null);
+Object.keys(M.packs).forEach((p) => Object.keys(M.packs[p].misconceptions).forEach((id) => { const f = M.art.profile(p + ':' + id).f; (by[f] = by[f] || []).push(p + ':' + id); }));
+const l = Object.keys(w).map((t) => [c + ':warden-' + t, 'Warden ' + t + ' · ' + w[t], 0]).concat(Object.keys(by).map((f) => [by[f][0], f, 1])); let n = 0;
+l.forEach(([k, t, lv]) => { const f = document.createElement('figure'); f.innerHTML = '<img><span>' + t + '</span>'; m.appendChild(f); M.stage.portrait(k, lv, 'full', (u) => { f.firstChild.src = u; if (++n === l.length) document.title = 'ready'; }); });
+</script></body></html>

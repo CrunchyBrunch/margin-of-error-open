@@ -193,7 +193,7 @@
   function go(screen) { UI.stratum = null; if (screen !== 'run') UI.pendingEntrance = null; UI.screen = screen; UI.visit = (UI.visit || 0) + 1; render(); scrollTo({ top: 0 }); }
 
   // What the lesson screen (dive.js) shares with this file: the same answer boxes, keys and messages.
-  M.uiKit = { go, toast, dialog: (o) => dialog(o), selCourse: () => selCourse(), start: (c, m, o) => safeStart(c, m, o), stepInput: (...a) => stepInput(...a), fmtAns: (s) => fmtAns(s), setHue, hasRun: () => !!loadSavedRun(), handIn: () => submit(), bet: (c) => placeBet(c, true), tick: () => tickClock(), waits: (id) => !!S().waiting[id] };
+  M.uiKit = { go, toast, dialog: (o) => dialog(o), selCourse: () => selCourse(), start: (c, m, o) => safeStart(c, m, o), stepInput: (...a) => stepInput(...a), fmtAns: (s) => fmtAns(s), setHue, hasRun: () => !!loadSavedRun(), handIn: () => submit(), land: () => { if (!plan) return false; hurry(null); return true; }, bet: (c) => placeBet(c, true), tick: () => tickClock(), waits: (id) => !!S().waiting[id] };
   // The answer boxes on screen belong to a run or to a lesson.
   const liveBox = () => (UI.screen === 'dive' ? M.dive.box() : UI.run && UI.run.cur);
 
@@ -433,9 +433,10 @@
   }
   // A hoist over the shaft with your lantern on it. The light itself is drawn by js/scene.js.
   // The campus on the hill. The tower clock is lit from the start; each rank after that lights one more window.
+  const CAMPUS = 'M0 150V138C14 128 22 132 30 126C34 118 44 118 48 124V104L72 90L96 104V122C104 116 112 120 116 124V90H156L180 74L204 90H244V126C252 118 262 122 268 126V100H274V94H342V100H348V128C354 122 366 128 372 138V150ZM170 82V44H190V82ZM166 46V40H194V46ZM169 41V26H191V41ZM166 27C168 16 175 13 179 11L180 0L181 11C185 13 192 16 194 27Z';
   function campus(rank) {
     const n = rank || M.progress.rankOf(M.progress.ensure().xp).n, W = [[163, 98], [197, 98], [146, 98], [214, 98], [180, 98], [129, 98], [231, 98], [163, 116], [197, 116], [146, 116], [214, 116], [180, 116], [129, 116], [231, 116], [62, 112], [80, 112], [290, 108], [308, 108], [62, 126], [80, 126], [290, 124], [308, 124], [326, 108], [326, 124]];
-    return '<svg class="campus" viewBox="0 0 372 150" aria-hidden="true"><path class="cp-b" d="M0 150V138C14 128 22 132 30 126C34 118 44 118 48 124V104L72 90L96 104V122C104 116 112 120 116 124V90H156L180 74L204 90H244V126C252 118 262 122 268 126V100H274V94H342V100H348V128C354 122 366 128 372 138V150ZM170 82V44H190V82ZM166 46V40H194V46ZM169 41V26H191V41ZM166 27C168 16 175 13 179 11L180 0L181 11C185 13 192 16 194 27Z"/><circle class="cp-c on" cx="180" cy="55" r="5"/><path class="cp-w' + (n > 1 ? ' on' : '') + '" d="M175 41V33A5 5 0 0 1 185 33V41Z"/>' + W.map(([x, y], i) => '<rect class="cp-w' + (i < n - 2 ? ' on' : '') + '" x="' + (x - 2.5) + '" y="' + y + '" width="5" height="8" rx="1"/>').join('') + '</svg>';
+    return '<svg class="campus" viewBox="0 0 372 150" aria-hidden="true"><path class="cp-f" d="M-70 150C-60 134 -44 138 -36 128C-28 116 -14 124 -8 116C2 104 16 116 24 110C34 102 40 112 52 108L84 112L108 96L118 100V84L124 70L130 84V100L150 104L246 100V88L256 78L266 88V102L300 92L352 96C360 106 372 100 382 112C392 122 404 118 412 150Z"/><path class="cp-l" d="' + CAMPUS + '"/><path class="cp-b" d="' + CAMPUS + '"/><path class="cp-d" d="M116 93H156M204 93H244M48 107L72 93.500L96 107M274 97.500H342M164 91L180 78L196 91M166 48H194M170 112V124M175.500 112V124M184.500 112V124M190 112V124M166 111H194"/><circle class="cp-c on" cx="180" cy="55" r="5"/><path class="cp-w' + (n > 1 ? ' on' : '') + '" d="M175 41V33A5 5 0 0 1 185 33V41Z"/>' + W.map(([x, y], i) => '<rect class="cp-w' + (i < n - 2 ? ' on' : '') + '" x="' + (x - 2.5) + '" y="' + y + '" width="5" height="8" rx="1"/>').join('') + '</svg>';
   }
   // The exam is dawn: the sky starts to turn three days before it.
   function dawnOf(c) { const h = (M.examTime(c) - Date.now()) / HOUR; return h === Infinity ? 0 : h <= 0 ? 1 : Math.pow(Math.max(0, 1 - h / 72), 1.5); }
@@ -636,7 +637,7 @@
   }
   // The dark place in a line of your notes. What you write or pick stands in it at once; the verdict lights it.
   function gapText(cur) { const s = cur.item.steps[0], v = cur.inputs[0] || {}; return s.kind === 'word' ? esc(v.value || '') : v.choice != null ? s.options[v.choice] : ''; }
-  function gapHtml(cur) { const s = cur.item.steps[0]; return cur.phase === 'fb' ? '<span class="gap lit">' + (s.kind === 'word' ? esc(s.answer) : s.options[s.answer]) + '</span>' : '<span class="gap" id="gap">' + gapText(cur) + '</span>'; }
+  function gapHtml(cur) { const s = cur.item.steps[0]; return cur.phase === 'fb' && UI.hush !== cur ? '<span class="gap lit">' + (s.kind === 'word' ? esc(s.answer) : s.options[s.answer]) + '</span>' : '<span class="gap" id="gap">' + gapText(cur) + '</span>'; }
   // Help sits behind one button, so the problem has one obvious next step. It stays open once you have used it.
   function stuckMenu(cur) {
     const o = (act, t, d) => '<button class="stk" data-act="' + act + '"><b>' + t + '</b><span>' + d + '</span></button>';
@@ -820,11 +821,19 @@
       (r.bounty > 0 ? '<span class="chip amber">+' + r.bounty + ' bounty</span>' : r.bounty < 0 ? '<span class="chip nem">' + r.bounty + ' stolen</span>' : '') +
       '<span class="spacer"></span><span class="pts muted">' + (cur.chips && !r.revealed ? '<span class="stack s' + cur.chips + '">' + FLAME + '</span>' + M.CHIPS[cur.chips].name + ' · ' : '') + +r.pts.toFixed(1) + ' of ' + it.points + ' points</span></div>' + evLine(r) + (partial && cur.chips >= 2 && tip('partialbet', 3) ? '<div class="calline muted">' + M.CHIPS[cur.chips].name + ' at ' + Math.round(r.credit * 100) + '% of the credit pays ' + (r.delta >= 0 ? '+' : '') + Math.round(r.delta) + '. Full marks pay +' + M.CHIPS[cur.chips].win + ', no marks −' + Math.abs(M.CHIPS[cur.chips].lose) + '.</div>' : '') + calibLine(cur, r);
     // per-step: your answer against the key
-    h += '<div>' + it.steps.map((s, i) => {
+    h += '<div class="steprows">' + it.steps.map((s, i) => {
       const res = cur.results[i]; if (!res || res.skip) return '';
       const rub = res.correct && s.kind !== 'text' ? '<span class="rb y">✓</span>' : res.parts.map((p) => '<span class="rb ' + (p.ok ? 'y' : p.minor || p.partial ? 'm' : 'n') + '">' + esc(p.name) + (p.ok ? ' ✓' : p.partial ? ' ½' : ' ✗') + '</span>').join('');
       const you = s.kind === 'choice' ? (cur.inputs[i].choice != null ? s.options[cur.inputs[i].choice] : '—') : s.kind === 'tf' ? (cur.inputs[i].choice == null ? '—' : tfl(s, cur.inputs[i].choice)) : s.kind === 'text' ? '' : esc(cur.inputs[i].value || '—') + esc(unitTxt(cur.inputs[i].unit));
       const notes = res.parts.filter((p) => p.note).map((p) => '<div class="muted" style="font-size:12.5px">' + esc(p.note) + '</div>').join('') + (res.note ? '<div class="muted" style="font-size:12.5px">' + esc(res.note) + '</div>' : '');
+      const mg = !r.revealed && M.act.margin(s, cur.inputs[i]); // a number: your notch on the rule, and where the truth stops. Right and wrong have the same shape, so that nothing tells before the light stops
+      if (mg) { const unit = res.parts.some((p) => /unit/i.test(p.name) && !p.ok); return '<div class="stepres num ' + (res.correct ? 'good' : 'bad') + '" style="--k:' + i + '"><div class="row"><b>' + M.tx(s.label || 'Answer') + '</b><span class="spacer"></span><span class="you">' + you + '</span><span class="mark">' + (res.correct ? '✓' : '✗') + '</span></div>' + M.act.rule(s, cur.inputs[i], res.correct) + '<div class="rnote">' + (res.correct ? '<span class="offby">' + (mg.say ? mg.say.replace(/ too (big|small|high|low)$/, ' off') : 'Dead on') + '</span>' : (res.parts.length > 1 ? '<span>' + rub + '</span>' : '') + '<span class="offby">' + (mg.say || (unit ? 'the wrong kind of unit' : '')) + '</span><span class="ans"><span>Key</span>' + fmtAns(s) + '</span>') + '</div>' + notes + '</div>'; }
+      // A choice: the options stay where they were, yours is marked, and the light goes from one to the next until it stands on the right one.
+      if (!r.revealed && (s.kind === 'choice' || s.kind === 'tf') && cur.inputs[i].choice != null) {
+        const O = s.kind === 'tf' ? [true, false].map((v) => [v, esc(tfl(s, v))]) : s.options.map((o, k) => [k, o]), mine = cur.inputs[i].choice, short = O.every(([, o]) => String(o).replace(/<[^>]+>/g, '').length <= 14);
+        return '<div class="stepres pick ' + (res.correct ? 'good' : 'bad') + '" style="--k:' + i + '">' + (s.label ? '<div class="row"><b>' + M.tx(s.label) + '</b></div>' : '') + '<div class="opts walk' + (short ? ' compact' : '') + '" data-t="' + O.findIndex(([v]) => v === s.answer) + '">' +
+          O.map(([v, o], k) => '<div class="opt' + (v === mine ? ' mine' : '') + (v === s.answer ? ' right' : v === mine ? ' wrong' : '') + '">' + (s.kind === 'tf' ? '' : '<span class="k">' + 'ABCDEFGH'[k] + '</span>') + '<span>' + o + '</span>' + (v === mine ? '<span class="tag">you</span>' : '') + '</div>').join('') + '</div>' + (res.parts.length > 1 ? '<div class="rnote"><span>' + rub + '</span></div>' : '') + notes + '</div>';
+      }
       return '<div class="stepres' + (res.correct ? ' good' : s.kind !== 'text' && String(you).replace(/<[^>]+>/g, '').length < 24 && String(fmtAns(s)).replace(/<[^>]+>/g, '').length < 24 ? ' tight' : '') + '" style="--k:' + i + '"><div class="row"><b>' + M.tx(s.label || 'Answer') + '</b><span class="spacer"></span>' + (res.correct && s.kind !== 'text' ? '<span class="you">' + you + '</span>' : '') + rub + '</div>' +
         ((s.kind === 'choice' && !res.correct && stepInput(Object.assign({}, s, { label: '' }), i, cur.inputs[i], cur)) || (s.kind !== 'text' && !res.correct ? '<div class="versus">' + (r.revealed ? '<div></div>' : '<div class="you"><span>You</span>' + you + '</div>') + '<div class="ans"><span>Key</span>' + fmtAns(s) + '</div></div>' : '')) + notes + '</div>';
     }).join('') + '</div>';
@@ -1232,28 +1241,59 @@
     finishRun();
   }
 
+  // What a reveal has planned. One key or click brings it all forward to now, and does nothing else (js/act.js: the sketch that runs).
+  let plan = null;
+  function later(ms, f) { const p = plan, x = { ms, f }; x.id = setTimeout(() => { x.f = null; f(); }, ms); if (p) p.l.push(x); }
+  function hurry(e) {
+    const p = plan; if (!p) return; if (!UI.run || UI.run.cur !== p.cur) { endPlan(); return; } /* you are somewhere else by now: this key is not ours */ if (e) { if (e.type === 'keydown' && /^(Shift|Control|Alt|Meta|Tab|CapsLock)$/.test(e.key)) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; }
+    const gone = performance.now() - p.t, cut = Math.max(0, p.lag - gone); endPlan(); M.act.hurry(); const fb = $('.fb'); if (fb) { fb.style.setProperty('--lag', '0s'); fb.style.setProperty('--off', '0s'); fb.style.setProperty('--step', '0s'); fb.classList.add('hurried'); }
+    p.l.forEach((x) => { if (!x.f) return; clearTimeout(x.id); setTimeout(x.f, Math.max(0, x.ms - gone - cut)); });
+  }
+  // The wait between the bet and the verdict belongs to the sketch and the rule. Everything else that knows the result (points, lamps, the Warden's
+  // strength, the solution, the light in the room, the music) stays as it was until then.
+  let olds = null;
+  function hush(keep, tall) { // keep: the bar and the Warden's sign from before the answer. tall: the slate keeps its size too, a longer one would tell
+    const enc = $('#enc'); if (enc && tall) enc.style.height = tall + 'px';
+    document.body.classList.add('hushed'); olds = keep.map(([sel, old]) => { const now = $(sel); if (!now || !old) return null; const c = old.cloneNode(true); c.inert = true; c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id')); now.parentNode.insertBefore(c, now); now.style.display = 'none'; return [now, c]; }).filter(Boolean);
+  }
+  function unhush() {
+    const old = olds; olds = null; (old || []).forEach(([now, c]) => { c.remove(); now.style.display = ''; }); if (!document.body.classList.contains('hushed')) return; const cur = UI.hush; UI.hush = null; const enc = $('#enc'); if (enc) enc.style.height = ''; const b = document.body; const rows = $('.steprows'), was = rows && rows.getBoundingClientRect().top; b.classList.remove('hushed'); b.classList.add('unhushed'); if (rows && M.motionOn()) { const d = was - rows.getBoundingClientRect().top; if (Math.abs(d) > 1) rows.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2, .8, .2, 1)' }); } setTimeout(() => b.classList.remove('unhushed'), 400);
+    if (cur && UI.run && UI.run.cur === cur) {
+      const g = $('.prompt .gap'); if (g) g.outerHTML = gapHtml(cur); // your word stood in the line until now
+      const lag = cur.beat && cur.beat.lag; if (lag) cur.beat.lag = 0; cur.fbSeen = false; updateMood(); cur.fbSeen = true; if (lag) cur.beat.lag = lag; fbFocus(); }
+  }
+  function endPlan() { plan = null; unhush(); ['keydown', 'pointerdown'].forEach((e) => removeEventListener(e, hurry, true)); }
+
   // The reveal: each step resolves in turn (rising pips on the beat), then the verdict lands with its payout.
   // One clock for what you see and what you hear: while music plays, the lines resolve on its 16th notes and the verdict, the
   // chord and the ring of light land together on the grid. Without music the steps are 110 ms.
-  function beat(n) {
+  function beat(n, least) { // least: how long the sketch or the rule needs before the verdict
     if (!M.motionOn()) return { on: false, off: 0, step: 0, lag: 0 };
-    const A = M.audio, on = !!(A && A.musicPlaying && A.musicPlaying()), g = on ? A.gridMs(1) : 110, step = n * g <= 480 ? g : n * g <= 960 ? g / 2 : g / 4, off = on ? A.untilGrid(1) : 0;
-    return { on, off, step, lag: off + n * step };
+    const A = M.audio, on = !!(A && A.musicPlaying && A.musicPlaying()), g = on ? A.gridMs(1) : 110, step = n * g <= 480 ? g : n * g <= 960 ? g / 2 : g / 4, off = (on ? A.untilGrid(1) : 0), more = Math.max(0, (least || 0) - off - n * step), wait = off + (on && more ? Math.ceil(more / g) * g : more);
+    return { on, off: wait, step, lag: wait + n * step };
   }
   const beatCss = (b) => '--lag:' + ((b ? b.lag : 0) / 1000).toFixed(3) + 's;--off:' + ((b ? b.off : 0) / 1000).toFixed(3) + 's;--step:' + ((b && b.step ? b.step : 110) / 1000).toFixed(3) + 's';
   function resolveFx(cur, outcome, overlays, revealed, ok, trap, refund) {
-    const big = cur.chips === 3, n = cur.item.steps.length, motion = M.motionOn(), bt = cur.beat = revealed ? null : beat(n);
-    render(); cur.fbSeen = true; // later re-renders (plan check, error tag) do not replay the reveal
-    const lag = bt ? bt.lag : 0; if (bt) M.scene.hold(lag + 40);
+    const big = cur.chips === 3, n = cur.item.steps.length, motion = M.motionOn(), runs = !revealed && M.act.runs(cur), bt = cur.beat = revealed ? null : beat(n, runs ? M.act.MS : cur.item.steps.some((s, i) => (s.kind === 'choice' || s.kind === 'tf') && cur.inputs[i].choice != null) ? 900 : cur.item.note || cur.item.steps.some((s, i) => M.act.margin(s, cur.inputs[i])) ? 700 : 0);
+    const wait = !!bt && bt.lag > 500, keep = wait ? [['.hud', $('.hud')], ['.enc > .bossbar', $('.enc > .bossbar')]] : null, tall = wait && $('#enc') ? $('#enc').offsetHeight : 0; UI.hush = wait ? cur : null; document.body.classList.toggle('hushed', wait);
+    render(); if (wait) hush(keep, tall); cur.fbSeen = true; // later re-renders (plan check, error tag) do not replay the reveal
+    const lag = bt ? bt.lag : 0; if (bt) M.scene.hold(lag + 40); let land = null; // where the sketch ended : the light goes out from there
+    if (wait) { plan = { t: performance.now(), lag, l: [], cur }; const p = plan; ['keydown', 'pointerdown'].forEach((e) => addEventListener(e, hurry, true)); G.setTimeout(() => { if (plan === p) endPlan(); }, lag); } const setTimeout = (f, ms) => later(ms, f);
+    document.body.style.setProperty('--wait', (lag / 1000).toFixed(3) + 's');
+    if (wait) $$('.fb .opts.walk').forEach((o) => { // slower and slower, and it stops on the right one
+      const l = [...o.children], n = l.length, m = n * (n > 2 ? 1 : 2) + +o.dataset.t + 1;
+      for (let j = 0; j < m; j++) setTimeout(() => { l.forEach((x, k) => x.classList.toggle('walked', k === j % n)); M.sfx('hover', j % n); }, lag * (1 - Math.pow(1 - (j + 1) / m, 0.62)) - 8);
+    });
+    if (runs) M.act.run(cur, 'you', Math.max(300, lag - 20), (q) => { land = q; });
     if (outcome.lamp && motion) setTimeout(emberDown, lag + 620);
     if (M.audio && M.audio.setStreak) { let k = 0; const h = UI.run.hist; for (let i = h.length - 1; i >= 0 && h[i].ok; i--) if (!h[i].gauntlet) k++; M.audio.setStreak(ok ? Math.max(0, k - 1) : 0); }
     if (lag) (cur.results || []).forEach((r, i) => { if (r.correct || r.ecf) setTimeout(() => { M.sfx('pip', i); }, bt.off + i * bt.step); });
     if (outcome.lamp) setTimeout(() => M.sfx('lampout'), lag + 220);
     if (bt && lag > 200) M.sfx('hold', lag / 1000);
-    { const w = cur.spec.warden && UI.run.d && UI.run.d.warden; if (w && !revealed) setTimeout(() => M.sfx(w.last ? (w.hp <= 0 ? 'defeat' : 'strike') : 'loom'), lag + 170); }
+    { const w = cur.spec.warden && UI.run.d && UI.run.d.warden; if (w && !revealed) { setTimeout(() => M.sfx(w.last ? (w.hp <= 0 ? 'defeat' : 'strike') : 'loom'), lag + 170); if (w.last) setTimeout(() => { const q = $('.enc > .bossbar .hp i.x, .enc > .bossbar .hp i.half'); if (q) { q.classList.add('broke'); const r = q.getBoundingClientRect(); M.burst(r.left + r.width / 2, r.top + r.height / 2, { n: 12, spread: 58, colors: ['#ff4d70', '#ffd0d8', '#a3143a'] }); } }, lag + 210); } } // a shard of him breaks off
     setTimeout(() => {
       if (revealed) return; const v = $('.fb .verdict'); if (!v) return; const r = v.getBoundingClientRect();
-      if (ok) M.scene.pulse(r.left + Math.min(120, r.width / 2), r.top + r.height / 2, 0.55 + 0.4 * (cur.chips || 1)); else if (outcome.credit < 0.5) M.scene.snuff(big ? 0.75 : 0.45);
+      if (ok) M.scene.pulse(land ? land.x : r.left + Math.min(120, r.width / 2), land ? land.y : r.top + r.height / 2, 0.55 + 0.4 * (cur.chips || 1)); else if (outcome.credit < 0.5) M.scene.snuff(big ? 0.75 : 0.45);
     }, lag);
     setTimeout(() => M.sfx(revealed ? 'reveal' : ok ? (big ? 'win3' : 'win') : big || trap ? 'lose3' : 'lose', cur.chips), Math.max(0, lag - (bt && bt.on ? 45 : 0))); // a little early: the sound itself then waits for the same grid point
     const fbEl = $('.fb'); let settle = 0;
@@ -1267,6 +1307,7 @@
       const vh = $('.fb .verdict h2');
       if (vh && !revealed) {
         const r = vh.getBoundingClientRect();
+        if (land) M.burst(land.x, land.y - 4, ok ? { n: 6 + 3 * (cur.chips || 1), spread: 46, colors: ['var(--amber)', '#ffe2ab', '#ff9a3c'] } : { n: 7, spread: 26, colors: ['#ece5d6', '#a79f91', '#6f6a61'] }); // light where it lands, or only chalk dust
         if (ok) {
           M.burst(r.left + Math.min(r.width, 160) / 2, r.top + r.height / 2, { n: 5 + 5 * (cur.chips || 1), spread: 50 + 26 * (cur.chips || 1), colors: ['var(--amber)', '#ffe2ab', '#ff9a3c'] }); // sparks from the lantern. The light through the room is js/scene.js
         } else if (M.scene.staged()) { /* the light goes out: that is loud enough */ } else if (big || trap) M.flash('loss');
@@ -1293,6 +1334,7 @@
     if (!st.shown) { run.xpLog = run.xpLog || { wound: 0, defeat: 0, tag: 0 }; run.xpLog.relit = (run.xpLog.relit || 0) + 1; }
     const box = $('.relight'); if (box) box.style.cssText = beatCss(bt) + ';--step:' + (((bt.on ? 2 : 1) * (bt.step || 0)) / 1000).toFixed(3) + 's';
     if (st.shown) M.sfx('reveal'); else for (let i = 0; i <= n; i++) setTimeout(() => M.sfx('line', i), bt.off + i * (bt.on ? 2 : 1) * bt.step);
+    if (run.cur && run.cur.phase === 'fb') M.act.run(run.cur, 'lit', M.act.MS, (q, good) => { if (q && !st.shown) { M.scene.pulse(q.x, q.y, 0.7); M.burst(q.x, q.y, { n: 9, spread: 44, colors: ['var(--amber)', '#ffe2ab', '#ff9a3c'] }); } }); // and the sketch runs again, with the right number
     if (el && !st.shown) { const r = el.getBoundingClientRect(); setTimeout(() => M.scene.pulse(r.left + 60, r.top + r.height / 2, 0.8), bt.off); }
     const nb = $('#nextbtn'); if (nb) nb.focus({ preventScroll: true });
   }
@@ -1352,7 +1394,7 @@
     addEventListener('keydown', done, true); addEventListener('pointerdown', done, true);
     setTimeout(done, 950);
   }
-  function proceed() {
+  function proceed() { if (plan) endPlan();
     const run = UI.run;
     tickClock(); { const l = (S().times || {})[run.course], e = l && l[l.length - 1]; if (e && run.cur.rev && e.k === run.cur.item.kc && run.cur.ms) e.r = Math.round(run.cur.rev / 1000); }
     if (run.mode === 'descent') { advanceIndex(); if (M.descent.next(run) === 'end') { finishRun(); return; } if (run.queue.length) nextEncounter(); saveRun(); render(); scrollTo({ top: 0 }); focusFirst(); return; }
@@ -1674,7 +1716,7 @@
   function beastCard(n, now) {
     const m = M.getMisc(n.course, n.id) || { name: n.id }, st = M.creatureState(n);
     return '<button class="bcard ' + st + (n.sealed ? ' sealed' : '') + (M.retired(n, now) && n.status !== 'defeated' ? ' retired' : n.status !== 'defeated' && n.due <= now ? ' due' : '') + '" data-act="beast" data-key="' + esc(n.key) + '" aria-label="' + esc(m.name + ', ' + pack(n.course).code + ', ' + beastStatus(n, now) + ', HP ' + n.hp + ' of ' + n.maxHp) + '">' +
-      '<span class="bc-art">' + M.creature(n.key, 118, { state: st }) + '</span><span class="bc-name">' + esc(m.name) + '</span>' +
+      '<span class="bc-art" style="--fam:' + M.art.color(n.key) + '">' + M.creature(n.key, 158, { state: st }) + '</span><span class="bc-name">' + esc(m.name) + '</span>' +
       '<span class="bc-meta"><span class="chip c" style="--hue:' + pack(n.course).hue + '">' + pack(n.course).code + '</span><span class="bc-st">' + beastStatus(n, now) + '</span></span>' +
       '<span class="hp" aria-hidden="true">' + Array.from({ length: n.maxHp }, (_, i) => '<i class="' + (i < n.hp ? '' : 'x') + '"></i>').join('') + '</span>' + (n.captures > 1 ? '<span class="bc-fed">fed ×' + n.captures + '</span>' : '') + '</button>';
   }
@@ -1698,7 +1740,7 @@
       if (!ns.length) return;
       const lc = gi === 0 && f ? '<button class="btn small" data-act="start" data-mode="purge" data-course="' + f + '">Last call: face ' + M.activeNemeses(f).length + '</button>' : '';
       h += '<div class="section-h"><h3>' + title + ' <span class="muted">' + ns.length + '</span></h3><span class="spacer"></span>' + lc + '</div>' + (sub ? '<p class="muted" style="font-size:12.5px;margin:-6px 0 8px">' + sub + '</p>' : '') +
-        '<div class="bgrid' + (gi >= 2 ? ' small' : '') + '">' + ns.map((n) => beastCard(n, now)).join('') + '</div>';
+        '<div class="bgrid' + (gi >= 2 ? ' small' : ns.length <= 8 ? ' hall' + (courses.length < 2 ? ' one' : '') : '') + '">' + ns.map((n) => beastCard(n, now)).join('') + '</div>';
     });
     return h;
   }
@@ -1778,7 +1820,7 @@
     if (rows.length) h += '<div class="section-h"><h3>Prediction check</h3></div><div class="card mg small"><p class="muted" style="font-size:13px;margin:0 0 6px">Each estimate is sealed when its exam starts. Later practice cannot change it. Enter the real score when it comes back.</p>' + marginTable(rows) + marginKey(rows) + '</div>';
     h += '<div class="section-h"><h3>Settings & data</h3></div><div class="card pad"><div class="row">' +
       '<div class="audioset">' + audioControls() + '</div>' +
-      '<label class="sw"><input type="checkbox" data-act="set" data-k="motion" ' + (st.settings.motion ? 'checked' : '') + '><span>Motion & shake</span></label></div>' +
+      '<label class="sw"><input type="checkbox" data-act="set" data-k="motion" ' + (st.settings.motion ? 'checked' : '') + '><span>Motion & shake</span></label>' + '</div>' +
       '<h3 style="margin-top:18px">Earlier copies</h3><p class="muted" style="font-size:13px;margin:4px 0 8px">One a day, for a week, in this browser.' + (M.courses.view.folder === 'granted' ? ' A second set goes to your course folder, under _moe/save.' : ' For a copy outside this browser, export the save or watch a folder under Courses.') + '</p><div class="list" id="copies"></div><div class="row" style="margin-top:14px">' +
       '<button class="btn small" data-act="export">Export save</button><label class="btn small">Import file<input type="file" accept=".json,application/json" data-act="import" hidden></label><button class="btn small" data-act="paste-save">Paste save</button>' +
       '<button class="btn small" data-act="copy-unknown">Copy error log (' + st.unknownErrors.length + ' unknown, ' + st.disputes.length + ' disputes' + ((st.crashes || []).length ? ', ' + st.crashes.length + ' crashes' : '') + ')</button><span class="spacer"></span><button class="btn small danger" data-act="reset">Reset all</button></div></div>';
@@ -1868,7 +1910,7 @@
 
   // ---------- events ----------
   // acts that make their own sound (or none)
-  const QUIET = new Set(['book', 'away', 'dv2-enter', 'dv2-lens', 'dv2-match', 'dv2-rest', 'fork', 'map-view', 'pick-drill', 'peek', 'beast-filter', 'tree-sel', 'beast', 'skip-ledger', 'actual', 'relight', 'relight-show', 'len', 'share', 'coach-go', 'bet', 'unit', 'choose', 'submit', 'score', 'giveup', 'start', 'resume', 'course', 'sheet', 'set', 'vol', 'tick', 'reasonok', 'course-sel', 'import', 'triage-mark', 'drill', 'errtag', 'install', 'trace', 'tooeasy', 'blank']);
+  const QUIET = new Set(['again', 'book', 'away', 'dv2-enter', 'dv2-lens', 'dv2-match', 'dv2-rest', 'fork', 'map-view', 'pick-drill', 'peek', 'beast-filter', 'tree-sel', 'beast', 'skip-ledger', 'actual', 'relight', 'relight-show', 'len', 'share', 'coach-go', 'bet', 'unit', 'choose', 'submit', 'score', 'giveup', 'start', 'resume', 'course', 'sheet', 'set', 'vol', 'tick', 'reasonok', 'course-sel', 'import', 'triage-mark', 'drill', 'errtag', 'install', 'trace', 'tooeasy', 'blank']);
   function onClick(e) {
     if (UI.screen === 'debrief' && UI.debrief && UI.debrief.beat < 3 && UI.debrief.hurry && !e.target.closest('.modal')) { e.preventDefault(); UI.debrief.hurry(); return; }
     setTimeout(() => M.dress(document), 0); // a sheet or a card that opens on this click
@@ -1914,7 +1956,7 @@
         $$('.node').forEach((b) => { const on = b.dataset.kc === UI.treeSel; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
         const tp = $('#treepanel'), c = selCourse(), p = pack(c), now = Date.now(), nemBy = {};
         M.activeNemeses(c).forEach((n) => { const m = M.getMisc(c, n.id); ((m && m.kcs) || [n.kc]).forEach((id) => { (nemBy[id] = nemBy[id] || []).push(n); }); });
-        if (tp) { tp.innerHTML = treePanel(UI.treeSel, now, nextSkill(p, now), nemBy); tp.classList.remove('flash'); void tp.offsetWidth; tp.classList.add('flash'); const r = tp.getBoundingClientRect(); if (r.top > innerHeight - 120 || r.bottom < 80) tp.scrollIntoView({ block: 'nearest', behavior: M.motionOn() ? 'smooth' : 'auto' }); }
+        if (tp) { tp.innerHTML = treePanel(UI.treeSel, now, nextSkill(p, now), nemBy); tp.classList.remove('told'); void tp.offsetWidth; tp.classList.add('told'); const r = tp.getBoundingClientRect(); if (r.top > innerHeight - 120 || r.bottom < 80) tp.scrollIntoView({ block: 'nearest', behavior: M.motionOn() ? 'smooth' : 'auto' }); }
         break;
       }
       case 'beast': beastSheet(el.dataset.key); break;
@@ -1945,6 +1987,7 @@
       case 'giveup': collectInputs(); resolve(true); break;
       case 'blank': collectInputs(); run.cur.blank = true; resolve(true); break;
       case 'tooeasy': run.cur.tooEasy = true; run.queue.unshift({ kc: run.cur.item.kc, hard: true }); run.target++; saveRun(); render(); { const nb = $('#nextbtn'); if (nb) nb.focus({ preventScroll: true }); } break;
+      case 'again': { const c = run && run.cur; if (c) { const m = c.actEnd || 'you'; M.act.run(c, m, M.act.MS); } break; }
       case 'relight': case 'relight-show': {
         const camp = run.cur.phase === 'camp', st = camp ? run.d.studyLit : run.cur.relit; if (!M.relight.open(st)) break;
         let res = 'lit'; if (act === 'relight') res = M.relight.pick(st, +el.dataset.i); else M.relight.show(st);
@@ -2176,6 +2219,7 @@
     requestAnimationFrame(stepF);
   }
   function updateMood() {
+    if (UI.hush) { if (UI.sceneWas && UI.run && UI.run.cur === UI.hush) { const st = Object.assign({}, UI.sceneWas, { chips: UI.hush.chips || 0, at: '.fb .verdict' }); try { M.scene.sync(st); } catch (e) { console.error(e); } return; } UI.hush = null; unhush(); } // the room does not know yet either
     let scene = 'home', course = selCourse(), ambush = false, intensity = 0, depth = 0, glow = 0, lamps = 1, fire = 0; // glow: how much light there is, so the music opens and closes with it. lamps: how many still burn. depth: the music sinks into the rock with you
     if (UI.screen === 'run' && UI.run) {
       const run = UI.run, ph = run.cur.phase;
@@ -2208,7 +2252,7 @@
       else if ((g && (sp.gauntlet || /^(gfb|gmark)$/.test(ph))) || why === 'trial') { r.kind = 'pillars'; r.bowls = why ? [2, 2, 2] : ph === 'gfb' ? g.res.map((x) => (x.ok ? 2 : 3)) : [0, 1, 2].map((i) => (ph === 'gmark' || i < g.sealed.length ? 1 : 0)); if (!d) r.seed = M.hashStr(run.started + ':g' + g.name); }
     }
     if (d && (r.kind === 'lair' && (sp.warden || ph === 'map'))) {
-      const dead = w && w.hp <= 0; r.fig = { key: M.descent.wardenKey(run), level: 3, to: dead ? DOWN : { crack: w && w.hp < w.max ? 1 : 0, heat: ph === 'map' ? 0.3 : last ? 0.62 : 0.12, k: last ? 1.34 : 1, dy: last ? 34 : 0 } }; if (last) r.tint = 0.4;
+      const dead = w && w.hp <= 0; r.fig = { key: M.descent.wardenKey(run), level: 3, to: dead ? DOWN : { crack: w && w.hp < w.max ? 0.2 + 0.8 * (1 - w.hp / w.max) : 0, heat: ph === 'map' ? 0.3 : last ? 0.62 : 0.12, k: last ? 1.34 : 1, dy: last ? 34 : 0 } }; if (last) r.tint = 0.4;
       if (fresh && w) { r.fig.act = w.last ? (dead ? 'fall' : 'hit') : 'lean'; r.fig.wait = wait; r.fig.ms = dead ? 1500 : 950; }
     } else if (sp.nemesis && ph !== 'gfb' && S().nemeses[sp.nemesis]) {
       const n = S().nemeses[sp.nemesis], h = o && (o.hits || []).find((x) => x.key === sp.nemesis && !x.hidden), dead = h && h.event !== 'wound'; r.fig = { key: sp.nemesis, level: M.creatureLevel(n), to: dead ? DOWN : { crack: n.hp < n.maxHp || h ? 1 : 0, heat: 0.12 } };
@@ -2232,9 +2276,10 @@
  deep: UI.screen === 'dive' ? (parseFloat(b.style.getPropertyValue('--deep')) || 0) * 0.8 : null }; // a lesson goes down too
     if (st.mode === 'quiet') st.room = { kind: 'cave', seed: M.hashStr(UI.screen), tint: 1.25 }; // every page of the game is a place under the campus
     b.style.setProperty('--dawn', st.mode === 'home' ? st.dawn.toFixed(2) : 0); b.classList.toggle('inrun', !!run); b.classList.toggle('atend', UI.screen === 'debrief'); b.classList.toggle('athome', st.mode === 'home'); b.classList.toggle('bossroom', !!st.boss);
-    try { sc.sync(st); } catch (e) { console.error(e); } // a picture must never stop the game
+    UI.sceneWas = st; try { sc.sync(st); } catch (e) { console.error(e); } // a picture must never stop the game
   }
   function afterRender(entering) {
+    if (UI.screen === 'run' && UI.run && UI.run.cur) M.act.mount(UI.run.cur);
     applySettings(); track();
     if (UI.run && UI.run.cur) UI.run.cur.betAnim = false;
     $$('[data-step][data-f="value"]').forEach((el) => { if (el.value) el.dispatchEvent(new Event('input', { bubbles: true })); });
@@ -2259,7 +2304,7 @@
         const from = +ins.textContent, to = +ins.dataset.to;
         if (from !== to) {
           const go = () => { if (!ins.isConnected) return; countTo(ins, from, to, 650); const box = ins.parentNode; box.classList.remove('up', 'down'); void box.offsetWidth; box.classList.add(to > from ? 'up' : 'down'); };
-          if (justFb && M.motionOn()) setTimeout(go, 700); else go();
+          if (justFb && M.motionOn()) setTimeout(go, 700 + ((run.cur.beat && run.cur.beat.lag > 500 && run.cur.beat.lag) || 0)); else go();
         }
       }
       UI.hud = { started: run.started, ins: run.insight, pct: Math.min(100, (run.index / run.target) * 100) };

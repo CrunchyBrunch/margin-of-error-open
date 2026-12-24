@@ -21,19 +21,20 @@ A campus stands on the hill. Under every course there is a shaft, and what you h
 <table>
 <tr>
 <td width="50%" valign="top"><img src="docs/pictures/doors.webp" alt="Three stone doorways, with a problem behind each"><br><b>Choose a way down.</b> The light in a doorway is how well you know what is behind it.</td>
-<td width="50%" valign="top"><img src="docs/pictures/bet.webp" alt="A Dynamics problem with two answers filled in, and three lamps to choose from"><br><b>Your bet is your light.</b> Hunch, Sure or Certain. The honest bet earns the most.</td>
+<td width="50%" valign="top"><img src="docs/pictures/bet.webp" alt="A Dynamics problem with a chalk drawing and two answers filled in, and three lamps to choose from"><br><b>Your bet is your light.</b> Hunch, Sure or Certain. The honest bet earns the most.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/pictures/mask.webp" alt="A wrong answer, with the line that broke and a new nemesis called The Flat Earther"><br><b>Every mistake puts on a mask.</b> Find the line that broke and light it again. The mask is back in three hours, with new numbers.</td>
-<td width="50%" valign="top"><img src="docs/pictures/warden.webp" alt="A horned mask with violet eyes in a dark hall"><br><b>The Warden waits at the bottom.</b> He is made of what you missed. Beat him, and you come up under the stars.</td>
+<td width="50%" valign="top"><img src="docs/pictures/mask.webp" alt="A wrong answer on a brass scale, the line that broke, and a new nemesis called The Flat Earther"><br><b>Every mistake puts on a mask.</b> Find the line that broke and light it again. The mask is back in three hours, with new numbers.</td>
+<td width="50%" valign="top"><img src="docs/pictures/warden.webp" alt="A carved mask with violet eyes and a crown of brass spikes in a dark hall"><br><b>The Warden waits at the bottom.</b> He is made of what you missed. Beat him, and you come up under the stars.</td>
 </tr>
 </table>
 
 ## What is in it
 
 - **Dynamics.** 23 skills, from a braking car to a rolling cylinder. This is the course in the trailer.
+- **Your answer runs.** Say 46 m, and a flag stands at 46 m. Then the chalk car drives, and it stops at your flag or it does not. Every number you hand in, in every course, also gets a brass scale: a light runs along it and stops at the truth.
 - **Linear algebra.** 32 skills, and three lessons that start from zero: span, independence, basis.
-- **76 mistakes with a name.** The Flat Earther used N = mg on a slope. The Free Lunch multiplied by the efficiency.
+- **67 mistakes with a name.** The Flat Earther used N = mg on a slope. The Free Lunch multiplied by the efficiency.
 - **Your own course.** Drop your slides, PDFs or notes on any screen. The game cuts questions from your own lines, without an AI. About one in three is poor. One click throws it out.
 - **A score that plays live.** The music is written in code. It sinks as you go down and opens when you light a line.
 

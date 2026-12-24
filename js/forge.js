@@ -164,8 +164,9 @@
         if (box) st.units = box; if (l.range) st.range = l.range.map(Number);
         return st;
       });
+      const act = (M.act && pr.act && M.act.clean(pr.act)) || undefined; // the drawing that runs your answer (js/act.js)
       const work = pr.lines.map((l) => '<div class="eq">' + M.esc(plain(l.label, 80)) + ' = <b>' + num(+env[l.id].toPrecision(4)) + '</b> ' + M.esc(pretty(l.unit === '1' ? '' : l.unit)) + '</div>').join('');
-      return Object.assign(base, { cat: pr.lines.length >= 3 ? 'L' : 'S', points: Math.min(12, 2 + 2 * pr.lines.length), prompt: fill(pr.prompt, pr, env) + (F.figure ? F.figure(pr.figure, env) : ''), steps, graph: g, solution: (pr.idea ? '<p>' + rich(pr.idea) + '</p>' : '') + work });
+      return Object.assign(base, { cat: pr.lines.length >= 3 ? 'L' : 'S', points: Math.min(12, 2 + 2 * pr.lines.length), prompt: fill(pr.prompt, pr, env) + (act ? '<div class="act' + (M.act.low(act) ? ' low' : '') + '" role="img" aria-label="Sketch, not to scale">' + F.figure(pr.figure, env) + '</div>' : F.figure(pr.figure, env)), steps, graph: g, act, solution: (pr.idea ? '<p>' + rich(pr.idea) + '</p>' : '') + work });
     }
     if (pr.type === 'choice') {
       const order = rng.shuffle(pr.options.map((_, i) => i));

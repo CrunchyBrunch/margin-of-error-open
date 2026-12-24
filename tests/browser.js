@@ -84,6 +84,8 @@ T.key = (st) => { switch (st.kind) {
   case 'text': return 'A full sentence answer that names the key idea.'; } };
 // Linear algebra has an exam ahead, or behind, or none. Relative to the clock, so a check never depends on the calendar.
 T.term = (kind) => { const at = { ahead: 92, over: -158 }[kind], p = window.MOE.packs.math220; if (at) p.exam = new Date(Date.now() + at * 3600e3).toISOString(); else delete p.exam; };
+// The sketch and the rule run for about a second before the verdict (js/act.js). A key brings it forward, like an impatient player. T.wait = true watches it.
+T.land = async () => { if (!document.body.classList.contains('hushed')) return; window.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true, cancelable: true })); await wait(30); };
 T.answer = async (chips, wrong) => {
   const M = window.MOE, cur = M.UI.run.cur;
   if (cur.inputs.some((x) => x.value || x.choice != null)) { cur.inputs = cur.inputs.map(() => ({})); M.render(); } // given back by a lens: with full boxes the bet alone would hand it in
@@ -99,6 +101,7 @@ T.answer = async (chips, wrong) => {
   if (M.UI.run && M.UI.run.cur.phase === 'gmark' && !T.holdMarking) { document.querySelectorAll('[data-act="mtick"],[data-act="mreason"]').forEach((c) => c.click()); $('[data-act="gscore"]').click(); await wait(80); }
   if (M.UI.run && M.UI.run.cur.phase === 'self') { document.querySelectorAll('[data-act="tick"],[data-act="reasonok"]').forEach((c) => c.click()); $('[data-act="score"]').click(); await wait(80); }
   document.querySelectorAll('.spawn [data-act="closeov"]').forEach((b) => b.click());
+  if (!T.wait) await T.land();
   T.corrupted = !!wrong && cur.item.steps.some((st) => ['num', 'choice', 'tf'].includes(st.kind));
   return cur.item.kc;
 };

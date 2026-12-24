@@ -20,7 +20,7 @@ Every problem has `id`, `type`, `prompt`, and should have `cite: { source, page,
 
 | Type | Fields |
 |---|---|
-| `calc` | `given`, `lines`, `ask`, `require`, `traps`, `example`, `idea`, `figure` |
+| `calc` | `given`, `lines`, `ask`, `require`, `traps`, `example`, `idea`, `figure`, `act` |
 | `concept` | `model`, `ideas: [{ text, kw }]`, `need` |
 | `judge` | `answer` (true or false), `reason`, `mistake` |
 | `choice` | `options`, `answer` (from 0), `why`, `wrong: { "1": "mistake_id" }` |
@@ -41,7 +41,30 @@ A calculation:
 - A constant is a given with `value`: `"g": { "value": 9.81, "unit": "m/s^2" }`.
 - Formulas: `+ - * / ^ ( )`, `sqrt ln log exp abs min max`, `sind cosd tand asind acosd atand atan2d` (degrees), `sin cos tan` (radians), `rad() deg()`, `pi`.
 - `"extra": true` on a given marks a distractor. `"empirical": true` on a line skips its unit check and says so to the reviewer.
-- `figure`: `{ "type": "incline", "angle": "th" }`. Types: incline, projectile, wheel, rod, collision, pulley, curve.
+- `figure`: `{ "type": "incline", "angle": "th" }`. Types: incline, projectile, wheel, rod, collision, pulley, curve. A still sketch.
+- `act`: a sketch that runs your answer ([act.js](../js/act.js)). It takes the place of `figure`. Optional: without it, or with a name the game does not know, the problem simply has no moving sketch. See below.
+
+### A sketch that runs
+
+```json
+"act": { "scene": "track", "body": "car", "x": "v0*tau - a*tau^2/2", "T": "t", "D": "d", "from": 0, "v0": "v0", "note": ["a"] }
+```
+
+Every value is a number or a formula over the names of the problem. `tau` is the time that runs. Before the hand-in the scene gets only the givens, so it cannot show the answer.
+`"cause": 1` says that the asked number goes **in** (a launch speed, a bank angle): the world then runs with the player's number. Without it the asked number comes **out**, and is planted as a flag.
+
+| Scene | Main fields | Used for |
+|---|---|---|
+| `track` | `x`, `T`, `D` or `S` (a given distance), `V` (speed at the end), `x2`, `from` (skid marks), `P`, `th`, `body`: car, police, train, sled, cart, boat, crate | motion along a line, pushing, skidding |
+| `projectile` | `th`, `v0`, `h`, `R`, `H`, `T`, `S` | flight |
+| `incline` | `th`, `a`, `P`, `h`, `up`, `even`, `body` | slopes, rolling |
+| `curve`, `bank`, `crest` | `rho`, `v`, `an`, `at`, `a`, `th`, `N` | curves from above, from behind, over a hill |
+| `pulley` | `kind`: table, drum; `ma`, `mb`, `m`, `a` | blocks on ropes |
+| `spring`, `swing`, `coaster`, `lift`, `wall` | `x`, `k`, `L`, `th`, `V`, `h1`, `h2`, `J` | energy, impulse |
+| `collide` | `ma`, `mb`, `va`, `vb0`, `va2`, `vb2`, `stick` | collisions |
+| `spin`, `roll`, `ladder`, `polar`, `ships`, `river` | see the table in [emch212.js](../js/packs/emch212.js) | rotation, plane motion, relative motion |
+
+Look at all of them in `docs/acts.html`.
 
 ## What the checker does
 

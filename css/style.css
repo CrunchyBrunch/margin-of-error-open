@@ -864,7 +864,7 @@ body.nomotion .creature, body.nomotion .creature *, body.nomotion .peeker, body.
 .tree-panel { padding: 16px 18px; position: sticky; top: 76px; }
 .tree-panel .tp-grid { grid-template-columns: 1fr; gap: 12px; }
 @media (max-width: 1080px) { .map-layout { grid-template-columns: 1fr; } .tree-panel { position: static; } }
-.tree-panel.flash { animation: tp-flash .6s ease; }
+.tree-panel.told { animation: tp-flash .6s ease; }
 @keyframes tp-flash { 0% { box-shadow: 0 0 0 2px hsl(var(--hue) 70% 55% / .7); } 100% { box-shadow: 0 0 0 2px transparent; } }
 .tp-head { display: flex; align-items: flex-start; gap: 10px; }
 .tp-state { font: 700 12.5px var(--f-display); letter-spacing: .01em; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line-2); color: var(--fg-2); }
