@@ -1,4 +1,7 @@
 # saves hold a player's answers and scores
 margin-of-error-save-*.json
+# course files stay on your computer
+_moe/
+private/
 *.log
 .claude/

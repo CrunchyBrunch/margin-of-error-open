@@ -414,4 +414,8 @@
     close, vecClose, parallel, setClose, pointSetClose, exprEquiv, eqnEquiv, countSigFigs, rankOf, parseVecList,
     sig, plain, round, trimNum, frac, gcd, esc, toSup, log10, dbsum, HOUR, fmtDur,
   });
+  // Plain text to HTML, with the subscripts that authors write as S_T, p_ref or [x]_B set small.
+  const small = (s) => s.replace(/a_aV/g, 'a<sub>a</sub>V').replace(/(?<=[\p{L}\p{M}\]²³])_(⊥|∥|[A-Za-z]+(?:,[a-z]+)?|\d+|[α-ω])/gu, '<sub>$1</sub>');
+  G.MOE.tx = (s) => small(esc(s));
+  G.MOE.txHtml = (h) => String(h).split(/(<svg[\s\S]*?<\/svg>)/).map((p, i) => (i % 2 ? p : p.replace(/(^|>)([^<]+)/g, (m, a, t) => a + small(t)))).join(''); // only the words, never tags or drawings
 })(typeof window !== 'undefined' ? window : globalThis);

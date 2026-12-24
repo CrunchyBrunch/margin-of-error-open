@@ -4,16 +4,17 @@
    must only ever touch its own caches: names carry a prefix plus this worker's scope. */
 const PREFIX = 'margin-of-error:';
 const SCOPE = new URL(self.registration ? self.registration.scope : self.location.href).pathname;
-const VERSION = 'v1';
+const VERSION = 'open-2';
 const CACHE = PREFIX + SCOPE + ':' + VERSION;
 const SHELL = [
-  './', './index.html', './manifest.webmanifest', './css/style.css',
-  './js/util.js', './js/engine.js', './js/progress.js', './js/fx.js', './js/art.js', './js/audio.js', './js/ui.js', './js/pad.js', './js/app.js',
-  './js/packs/math220.js',
+  './', './index.html', './manifest.webmanifest', './css/style.css', './css/depths.css', './css/light.css', './css/stage.css', './css/book.css',
+  './js/util.js', './js/engine.js', './js/graph.js', './js/relight.js', './js/forge.js', './js/ingest.js', './js/notes.js', './js/shelf.js', './js/safe.js', './js/descent.js', './js/book.js', './js/courses.js', './js/lessons.js', './js/dive.js', './js/progress.js', './js/fx.js', './js/stage.js', './js/scene.js', './js/trip.js', './js/art.js', './js/audio.js', './js/ui.js', './js/pad.js', './js/app.js',
+  './js/packs/emch212.js', './js/packs/math220.js',
+  './vendor/pdfjs/pdf.js', './vendor/pdfjs/pdf.worker.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/icon.svg',
 ];
-// Caches this worker owns: the current one, older versions of this scope, and the pre-v4 name.
-const isOwnOld = (k) => k !== CACHE && (k.startsWith(PREFIX + SCOPE + ':') || k === 'moe-v3' || k === 'moe-v2' || k === 'moe-v1');
+// Caches this worker owns: the current one, and older versions of this scope.
+const isOwnOld = (k) => k !== CACHE && k.startsWith(PREFIX + SCOPE + ':');
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
