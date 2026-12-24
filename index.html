@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Only the game's own script files may run, and the page may talk to no other site. The sha256 is the one small script further down: after a change there, tests/security.js prints the new one. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WGW0FHjNKZuMKwJQp8HL+H5ci3wjMRa5J3KwfHAnihQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self' blob:; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Margin of Error</title>
 <meta name="description" content="A study roguelite: solve exam problems on paper, bet your confidence, and hunt the errors that hunt you.">

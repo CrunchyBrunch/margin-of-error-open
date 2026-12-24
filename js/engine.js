@@ -459,7 +459,28 @@
   M.state = () => S;
   M.resetAll = function () { S = freshState(); M.save(); try { [BACKUP_KEY, UNREAD_KEY].forEach((k) => localStorage.removeItem(k)); } catch (e) { /* storage blocked */ } };
   M.exportJSON = () => JSON.stringify(M.shelf ? Object.assign({}, S, { shelf: M.shelf.snapshot() }) : S, null, 1); // imported courses travel with the save
-  M.importJSON = function (txt) { const o = JSON.parse(txt); if (!o || typeof o !== 'object' || !o.kc) throw new Error('Not a Margin of Error save'); const sh = o.shelf; delete o.shelf; if (sh && M.shelf) M.shelf.restore(sh); const keep = S; try { adopt(o, txt); } catch (e) { S = keep; throw e; } M.save(); }; // a bad file leaves your current progress alone
+  // ---------- a save from outside is data, never a page ----------
+  // A save can hold an open dive, and its problem is drawn as HTML. A file from somebody else could hide a script there, so only the
+  // markup that real problems use comes through (tests/security.js compares the two). Everything else becomes plain text.
+  const TAGS = new Set('b i em strong br p div span sub sup table tbody tr th td ul ol li svg g path line polyline polygon circle ellipse rect text'.split(' '));
+  const ATTR = /^(class|style|role|aria-label|aria-hidden|colspan|rowspan|viewBox|transform|d|points|x|y|x1|x2|y1|y2|cx|cy|r|rx|ry|width|height|fill|stroke|stroke-width|stroke-dasharray|text-anchor)$/;
+  const okAttr = (k, v) => ATTR.test(k) && (k === 'aria-label' || !/url|position|[\\@]/i.test(v));
+  const VEC = /^<[a-z]\w*,[\w ,.-]*>/i; // "<f_x, f_y>" is a vector. With the comma it can be no tag that a browser knows
+  M.safeHtml = (s) => (/<[a-z!/?]/i.test(s) ? s.replace(/<(\/?)([a-z]+)((?:\s+[a-z][a-z0-9-]*="[^"<>]*")*)\s*(\/?)>|<(?=[a-z!/?])/gi, (m, end, tag, at, x, i) => { // "4 m < 7 m" stays as it is: a problem is compared with its saved text
+    if (!tag && VEC.test(s.slice(i, i + 200))) return m; if (!tag || !TAGS.has(tag) || (end && at)) return m === '<' ? '&lt;' : '&lt;' + m.slice(1);
+    return [...at.matchAll(/([a-z][a-z0-9-]*)="([^"<>]*)"/gi)].every(([, k, v]) => okAttr(k, v)) ? m : '&lt;' + m.slice(1);
+  }) : s);
+  const count = (o, ks) => ks.forEach((k) => { if (o && o[k] != null && typeof o[k] !== 'number') o[k] = +o[k] || 0; });
+  M.tame = function (o) {
+    const walk = (x) => Object.keys(x).forEach((k) => { if (k === '__proto__') delete x[k]; else if (k === 'inputs') return; else if (typeof x[k] === 'string') x[k] = M.safeHtml(x[k]); else if (x[k] && typeof x[k] === 'object') walk(x[k]); }); // inputs: what you typed yourself. It is escaped where it is shown
+    walk(o); if (o.prog && typeof o.prog === 'object') count(o.prog, ['xp']);
+    const W = o.waiting; if (W && typeof W === 'object') Object.keys(W).forEach((c) => {
+      const r = W[c], d = r && r.d; if (!r || typeof r !== 'object' || !/^[a-z]{1,12}$/.test(r.mode) || (d && !/^[\w-]{1,60}$/.test(d.topic))) { delete W[c]; return; }
+      count(r, ['target', 'index', 'insight', 'started']); if (d) count(d, ['max', 'lamps', 'at', 'col']); if (r.cur && r.cur.item) count(r.cur.item, ['points']);
+    });
+    return o;
+  };
+  M.importJSON = function (txt) { const o = JSON.parse(txt); if (!o || typeof o !== 'object' || !o.kc) throw new Error('Not a Margin of Error save'); const sh = o.shelf; delete o.shelf; M.tame(o); if (sh && M.shelf) M.shelf.restore(sh); const keep = S; try { adopt(o, txt); } catch (e) { S = keep; throw e; } M.save(); }; // a bad file leaves your current progress alone
   M.useMemoryState = function () { S = freshState(); return S; }; // tests
   // Take in a save of any age. An older save is copied aside untouched before anything is upgraded.
   function adopt(o, raw) {
