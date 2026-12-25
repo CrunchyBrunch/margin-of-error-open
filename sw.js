@@ -4,7 +4,7 @@
    must only ever touch its own caches: names carry a prefix plus this worker's scope. */
 const PREFIX = 'margin-of-error:';
 const SCOPE = new URL(self.registration ? self.registration.scope : self.location.href).pathname;
-const VERSION = 'open-3';
+const VERSION = 'open-4';
 const CACHE = PREFIX + SCOPE + ':' + VERSION;
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/style.css', './css/depths.css', './css/light.css', './css/stage.css', './css/book.css', './css/act.css',

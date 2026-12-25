@@ -84,8 +84,10 @@ It is stored in this browser, for this address. The website, a double-clicked fi
 To install it as an app with its own window, run a small server in the folder and open the address in Chrome or Edge:
 
 ```
-python -m http.server 8765
+python -m http.server 8765 --bind 127.0.0.1
 ```
+
+Keep the `--bind` part. Without it, everyone on the same network can read the folder.
 
 <http://localhost:8765>
 
